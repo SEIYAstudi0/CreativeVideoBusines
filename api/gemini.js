@@ -5,12 +5,24 @@ export default async function handler(req, res) {
         return res.status(200).end();
     }
 
-    if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Method not allowed. Gunakan POST.' });
+    if (req.method !== 'POST' && req.method !== 'GET') {
+        return res.status(405).json({ error: 'Method not allowed. Gunakan GET atau POST.' });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
     const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+
+    // Cek status koneksi (GET) dari header & modal dashboard
+    if (req.method === 'GET') {
+        if (!apiKey) {
+            return res.status(200).json({
+                connected: false,
+                model,
+                message: 'GEMINI_API_KEY belum diatur di Environment Variables Vercel.'
+            });
+        }
+        return res.status(200).json({ connected: true, model });
+    }
 
     if (!apiKey) {
         return res.status(500).json({
@@ -33,10 +45,21 @@ export default async function handler(req, res) {
             userMessage,
             agentName,
             agentRole,
-            referenceImage
+            referenceImage,
+            contents: clientContents,
+            generationConfig: clientConfig
         } = req.body || {};
 
-        if (!userMessage && !referenceImage) {
+        // Format dashboard: riwayat percakapan [{ role: 'user' | 'model', parts: [{ text }] }]
+        const historyContents = Array.isArray(clientContents)
+            ? clientContents.filter((c) => c && (c.role === 'user' || c.role === 'model') && Array.isArray(c.parts) && c.parts.length > 0)
+            : [];
+        // Gemini mewajibkan percakapan diawali peran 'user'
+        while (historyContents.length > 0 && historyContents[0].role !== 'user') {
+            historyContents.shift();
+        }
+
+        if (!userMessage && !referenceImage && historyContents.length === 0) {
             return res.status(400).json({
                 error: 'Pesan perintah atau gambar acuan tidak boleh kosong.'
             });
@@ -67,15 +90,18 @@ export default async function handler(req, res) {
 
         // 3. Susun payload resmi Google Gemini REST API
         const payload = {
-            contents: [
-                {
-                    role: 'user',
-                    parts
-                }
-            ],
+            contents: historyContents.length > 0
+                ? historyContents
+                : [
+                    {
+                        role: 'user',
+                        parts
+                    }
+                ],
             generationConfig: {
-                temperature: 0.7,
-                maxOutputTokens: 2048
+                temperature: typeof clientConfig?.temperature === 'number' ? clientConfig.temperature : 0.7,
+                // batas minimal 2048 agar jawaban tidak terpotong oleh token "berpikir" model
+                maxOutputTokens: Math.max(Number(clientConfig?.maxOutputTokens) || 0, 2048)
             }
         };
 
@@ -112,6 +138,7 @@ export default async function handler(req, res) {
 
         return res.status(200).json({
             reply,
+            text: reply, // dibaca oleh dashboard SEIYA Studio
             model,
             agentName: agentName || null,
             agentRole: agentRole || null,

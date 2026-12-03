@@ -482,7 +482,7 @@
             <div id="sidebar-view-project" class="hidden space-y-2">
                 <div class="p-2 rounded-xl bg-sky-950/60 border border-amber-400/35 space-y-1.5">
                     <div class="text-[10.5px] font-bold text-amber-300">Kirim Brief Proyek Baru</div>
-                    <input id="creative-brief-input" type="text" placeholder="Tulis judul proyek baru..." class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[10.5px] text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+                    <input id="creative-brief-input" type="text" placeholder="Tulis judul proyek baru..." class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
                     <button onclick="submitNewCreativeBrief()" class="w-full py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[10.5px] font-semibold transition">
                         + Distribusikan ke Creative Studio
                     </button>
@@ -519,7 +519,7 @@
             <div id="sidebar-view-settings" class="hidden space-y-2">
                 <div class="p-2 rounded-xl bg-sky-950/60 border border-sky-400/25 space-y-1.5">
                     <div class="text-[10.5px] font-bold text-sky-300">Koneksi Gemini API</div>
-                    <p class="text-[9.5px] text-slate-300">Menggunakan endpoint <span class="text-sky-300 font-mono">/api/gemini</span> yang dikelola di sisi server tanpa input key manual.</p>
+                    <p class="text-[9px] text-slate-300">Menggunakan endpoint <span class="text-sky-300 font-mono">/api/gemini</span> yang dikelola di sisi server tanpa input key manual.</p>
                     <button onclick="openApiModal()" class="w-full py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[10.5px] font-semibold transition">
                         Lihat Status Koneksi
                     </button>
@@ -592,7 +592,7 @@
     </aside>
 
     <!-- ===================================================================== -->
-    <!-- KOLOM CHAT PERINTAH 4 BARIS DI SUDUT KANAN BAWAH                      -->
+    <!-- KOLOM CHAT PERINTAH 4 BARIS DI SUDUT KANAN BAWAH + UPLOAD ACUAN GAMBAR -->
     <!-- ===================================================================== -->
     <section id="bottom-right-command-box" class="fixed bottom-3 right-3 w-[320px] sm:w-[384px] z-20 rounded-2xl bg-[#071836]/95 border border-sky-400/40 backdrop-blur-md shadow-[0_8px_28px_rgba(2,10,28,0.85)] p-2.5 flex flex-col gap-1.5">
         <div class="flex items-center justify-between gap-2">
@@ -620,10 +620,33 @@
             </button>
         </div>
 
+        <!-- Input File Tersembunyi untuk Upload Gambar Acuan Generate Image -->
+        <input id="command-ref-image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="handleCommandRefImageUpload(event)">
+
+        <!-- Preview Gambar Acuan yang Diunggah -->
+        <div id="command-ref-image-preview" class="hidden flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-slate-950/90 border border-cyan-400/40">
+            <div class="flex items-center gap-2 min-w-0">
+                <img id="command-ref-image-thumb" src="" alt="Acuan Gambar" class="w-9 h-9 rounded-lg object-cover border border-sky-400/40 shrink-0">
+                <div class="min-w-0">
+                    <div id="command-ref-image-name" class="text-[10px] font-semibold text-cyan-200 truncate">referensi.png</div>
+                    <div id="command-ref-image-meta" class="text-[8.5px] text-slate-400">Siap dibaca Gemini API</div>
+                </div>
+            </div>
+            <button type="button" onclick="clearCommandRefImage()" class="p-1 rounded-lg bg-slate-800 hover:bg-rose-900/80 text-slate-300 hover:text-rose-200 text-[10px] transition shrink-0" title="Hapus Gambar Acuan">✕</button>
+        </div>
+
         <form id="bottom-command-form" class="flex flex-col gap-1.5">
             <textarea id="bottom-command-input" rows="4" placeholder="Tulis perintah operasional 4 baris untuk AI Manager atau divisi terpilih... (Tekan Enter untuk kirim, Shift+Enter baris baru)" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-sky-400/30 text-[11px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 resize-none leading-snug select-text"></textarea>
-            <div class="flex items-center justify-between gap-2">
-                <span id="command-status-hint" class="text-[9.5px] text-slate-400 truncate">Siap menerima instruksi Pegasus</span>
+            <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                    <button type="button" id="btn-upload-ref-image" onclick="triggerCommandRefImagePicker()" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900/95 hover:bg-sky-950 border border-sky-400/35 text-[9.5px] font-semibold text-sky-300 hover:text-white transition shrink-0" title="Upload gambar sebagai bahan acuan generate image untuk dibaca API Key">
+                        <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
+                        </svg>
+                        <span>Acuan Gambar</span>
+                    </button>
+                    <span id="command-status-hint" class="text-[9px] text-slate-400 truncate">Siap menerima instruksi Pegasus</span>
+                </div>
                 <button type="submit" class="px-3 py-1 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white text-[10.5px] font-bold shadow transition shrink-0">
                     Kirim Perintah ↵
                 </button>
@@ -659,6 +682,9 @@
         let pointerDownPos = { x: 0, y: 0 };
         let simSpeed = 1;
         let currentDirFilter = 'ALL';
+
+        // State Gambar Referensi (Bahan Acuan Generate Image yang dibaca API Key)
+        let commandRefImagePayload = null;
 
         // =========================================================================
         // STATE OPERASIONAL DASHBOARD SEIYA STUDIO
@@ -3675,12 +3701,20 @@
                 spawnAIAgent(3.98, az, -Math.PI / 2, VIDEO_BUSINESS_ROLES[6 + idx], videoGroup);
             });
 
-            createVideoWallDeskSegment(5.55, -2.04, 7.65, -2.04, 0.72);
-            const upperAgentX = [6.15, 7.20];
-            upperAgentX.forEach((ax, idx) => {
-                createAgentWorkstation(ax, 0.775, -2.06, Math.PI);
-                createOfficeChair(ax, -1.32, Math.PI);
-                spawnAIAgent(ax, -1.32, Math.PI, VIDEO_BUSINESS_ROLES[11 + idx], videoGroup);
+            createVideoWallDeskSegment(4.78, 7.65, 4.78, 10.35, 0.72);
+            const partitionAgentsZ = [8.25, 9.75];
+            partitionAgentsZ.forEach((az, idx) => {
+                createAgentWorkstation(4.80, 0.775, az, Math.PI / 2);
+                createOfficeChair(4.06, az, Math.PI / 2);
+                spawnAIAgent(4.06, az, Math.PI / 2, VIDEO_BUSINESS_ROLES[9 + idx], videoGroup);
+            });
+
+            createVideoWallDeskSegment(3.65, 0.66, 6.85, 0.66, 0.72);
+            const northRightAgentsX = [4.65, 6.15];
+            northRightAgentsX.forEach((ax, idx) => {
+                createAgentWorkstation(ax, 0.775, 0.64, Math.PI);
+                createOfficeChair(ax, 1.38, Math.PI);
+                spawnAIAgent(ax, 1.38, Math.PI, VIDEO_BUSINESS_ROLES[11 + idx], videoGroup);
             });
 
             // 2. RUANG SEKAT SUPERVISOR: AI MANAGER VIDEO BUSINESS (Vega)
@@ -3718,20 +3752,8 @@
             createOfficeChair(7.45, 8.85, -Math.PI / 2);
             spawnAIAgent(7.45, 8.85, -Math.PI / 2, VIDEO_BUSINESS_ROLES[0], videoGroup);
 
-            createOfficeChair(5.75, 8.45, -Math.PI / 2);
-            createOfficeChair(5.75, 9.25, -Math.PI / 2);
-
-            // 2b. OPHIUCHUS & LYRA
-            createVideoWallDeskSegment(4.85, 7.00, 6.75, 7.00, 0.68);
-            const vegaGlassWallStations = [
-                { x: 5.35, role: VIDEO_BUSINESS_ROLES[9] },
-                { x: 6.25, role: VIDEO_BUSINESS_ROLES[10] }
-            ];
-            vegaGlassWallStations.forEach(st => {
-                createAgentWorkstation(st.x, 0.775, 7.00, 0);
-                createOfficeChair(st.x, 6.32, 0);
-                spawnAIAgent(st.x, 6.32, 0, st.role, videoGroup);
-            });
+            createOfficeChair(5.75, 8.45, Math.PI / 2);
+            createOfficeChair(5.75, 9.25, Math.PI / 2);
 
             const credenza = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.85, 0.4), matDarkWood);
             credenza.position.set(6.9, 0.425, 10.15);
@@ -3742,21 +3764,31 @@
             credenzaTop.position.set(6.9, 0.865, 10.15);
             videoGroup.add(credenzaTop);
 
-            // 3. PAPAN TULIS TARGET & BRIEF VIDEO
+            // 3. PAPAN TULIS / CONTENT PIPELINE
             const boardGroup = new THREE.Group();
-            boardGroup.position.set(6.35, 1.35, -2.35);
+            boardGroup.position.set(5.2, 1.35, 0.33);
 
-            const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.9, 0.05), matDarkWood);
+            const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.9, 0.05), matDarkWood);
             boardFrame.castShadow = true;
             boardGroup.add(boardFrame);
 
-            const boardSurface = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.8), matWhiteBoard);
+            const boardSurface = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.8), matWhiteBoard);
             boardSurface.position.z = 0.028;
             boardGroup.add(boardSurface);
+
+            const noteColors = [0xe0f2fe, 0xfef3c7, 0xdcfce7, 0xf3e8ff];
+            for (let n = 0; n < 8; n++) {
+                const note = new THREE.Mesh(
+                    new THREE.PlaneGeometry(0.16, 0.15),
+                    new THREE.MeshBasicMaterial({ color: noteColors[n % noteColors.length] })
+                );
+                note.position.set(-0.72 + (n % 4) * 0.48, 0.18 - Math.floor(n / 4) * 0.34, 0.032);
+                boardGroup.add(note);
+            }
             videoGroup.add(boardGroup);
 
-            // Tanaman Hias
-            [[3.3, 9.9], [3.25, 0.42], [5.15, 10.05]].forEach(([px, pz]) => {
+            // 4. TANAMAN HIAS
+            [[3.3, 9.9], [7.95, 7.15], [5.15, 10.05]].forEach(([px, pz]) => {
                 const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.35, 16), matPot);
                 pot.position.set(px, 0.175, pz);
                 pot.castShadow = true;
@@ -3769,7 +3801,7 @@
             });
 
             // 5. SERVER PENYIMPANAN VIDEO
-            [-1.85, -1.05].forEach(sz => {
+            [-1.85, -1.05, -0.35].forEach(sz => {
                 const rack = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.9, 0.62), matServerRack);
                 rack.position.set(3.32, 0.95, sz);
                 rack.castShadow = true;
@@ -3782,368 +3814,412 @@
                 }
             });
 
-            const storageCab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.6, 0.45), matMetalSilver);
-            storageCab.position.set(3.75, 0.8, -0.12);
-            storageCab.castShadow = true;
-            videoGroup.add(storageCab);
+            const nasCab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.6, 0.45), matMetalSilver);
+            nasCab.position.set(4.35, 0.8, -2.12);
+            nasCab.castShadow = true;
+            videoGroup.add(nasCab);
         }
 
         // =========================================================================
-        // PEMBUAT KARAKTER 3D AI AGEN
+        // FUNGSI PEMBUAT KARAKTER 3D REALISTIS & INTERAKTIF
         // =========================================================================
-        function spawnAIAgent(x, z, rotY, roleData, parentGroup) {
-            const isOwner = Boolean(roleData.isOwner);
-            const agentRoot = new THREE.Group();
-            agentRoot.position.set(x, 0, z);
-            agentRoot.rotation.y = rotY;
+        function createNameplateTexture(nameText, roleText, isOwner = false) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 144;
+            const ctx = canvas.getContext('2d');
 
-            const matSkin = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 });
-            const matHair = new THREE.MeshStandardMaterial({ color: 0x3b4d6b, roughness: 0.5 });
-            const matHeadphone = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.5 });
-            const matAccentGlow = new THREE.MeshStandardMaterial({
-                color: isOwner ? 0xfbbf24 : 0x38bdf8,
-                emissive: isOwner ? 0xf59e0b : 0x06b6d4,
-                emissiveIntensity: 1.15,
-                roughness: 0.2
+            ctx.fillStyle = isOwner ? 'rgba(30, 20, 10, 0.94)' : 'rgba(15, 23, 42, 0.92)';
+            ctx.beginPath();
+            ctx.roundRect(8, 8, 496, 128, 22);
+            ctx.fill();
+
+            ctx.strokeStyle = isOwner ? '#f59e0b' : '#38bdf8';
+            ctx.lineWidth = isOwner ? 6 : 5;
+            ctx.beginPath();
+            ctx.roundRect(8, 8, 496, 128, 22);
+            ctx.stroke();
+
+            ctx.fillStyle = isOwner ? '#fde68a' : '#f8fafc';
+            ctx.font = 'bold 42px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(nameText, 256, 52);
+
+            ctx.fillStyle = isOwner ? '#fbbf24' : '#7dd3fc';
+            ctx.font = '600 24px Inter, Arial, sans-serif';
+            ctx.fillText(roleText, 256, 102);
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function spawnAIAgent(x, z, rotY, roleData, parentGroup) {
+            const agentGroup = new THREE.Group();
+            agentGroup.position.set(x, 0, z);
+            agentGroup.rotation.y = rotY;
+
+            const isOwner = Boolean(roleData.isOwner);
+            const matSkin = new THREE.MeshStandardMaterial({ color: 0xffe4c4, roughness: 0.65 });
+            const matSuit = new THREE.MeshStandardMaterial({
+                color: isOwner ? 0x111827 : 0x1e293b,
+                roughness: 0.45,
+                metalness: isOwner ? 0.15 : 0.05
             });
-            const matJacket = new THREE.MeshStandardMaterial({
-                color: isOwner ? 0x1c1917 : 0x2541b2,
-                roughness: 0.48
+            const matShirt = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+            const matTie = new THREE.MeshStandardMaterial({
+                color: isOwner ? 0xd97706 : 0x0284c7,
+                roughness: 0.35
             });
-            const matShirtCenter = new THREE.MeshStandardMaterial({
-                color: isOwner ? 0xfefce8 : 0xf8fafc,
-                roughness: 0.45
+            const matHair = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.8 });
+
+            // Kaki duduk
+            [-0.1, 0.1].forEach(lx => {
+                const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.32), matSuit);
+                thigh.position.set(lx, 0.50, 0.13);
+                thigh.castShadow = true;
+                agentGroup.add(thigh);
+
+                const shin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.36, 0.1), matSuit);
+                shin.position.set(lx, 0.31, 0.27);
+                shin.castShadow = true;
+                agentGroup.add(shin);
             });
-            const matPants = new THREE.MeshStandardMaterial({
-                color: isOwner ? 0x292524 : 0x0f172a,
-                roughness: 0.55
-            });
-            const matShoe = new THREE.MeshStandardMaterial({
-                color: isOwner ? 0x1c1917 : 0xf8fafc,
-                roughness: 0.4
-            });
-            const matBlush = new THREE.MeshBasicMaterial({ color: 0xf4a2b8 });
-            const matEyeDark = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-            const matTabletBody = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.6 });
-            const matHolo = new THREE.MeshBasicMaterial({
-                color: isOwner ? 0xfbbf24 : 0x38bdf8,
+
+            // Torso Jas
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.44, 0.2), matSuit);
+            torso.position.set(0, 0.74, -0.02);
+            torso.castShadow = true;
+            agentGroup.add(torso);
+
+            const shirtV = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.22), matShirt);
+            shirtV.position.set(0, 0.84, 0.082);
+            agentGroup.add(shirtV);
+
+            const tie = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.24, 0.015), matTie);
+            tie.position.set(0, 0.80, 0.088);
+            agentGroup.add(tie);
+
+            if (isOwner) {
+                const pocketSq = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.025, 0.015), matTie);
+                pocketSq.position.set(0.09, 0.84, 0.085);
+                agentGroup.add(pocketSq);
+            }
+
+            // Kepala & Rambut
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 1.11, 0);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.125, 20, 20), matSkin);
+            head.scale.set(0.92, 1.08, 0.96);
+            head.castShadow = true;
+            headGroup.add(head);
+
+            const hair = new THREE.Mesh(new THREE.SphereGeometry(0.132, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), matHair);
+            hair.position.set(0, 0.02, -0.01);
+            headGroup.add(hair);
+
+            agentGroup.add(headGroup);
+
+            // Lengan mengetik ke depan meja
+            const leftArm = new THREE.Group();
+            leftArm.position.set(-0.21, 0.86, 0.02);
+            leftArm.rotation.x = -0.58;
+            const upperArmL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.08), matSuit);
+            upperArmL.position.y = -0.12;
+            leftArm.add(upperArmL);
+            agentGroup.add(leftArm);
+
+            const rightArm = new THREE.Group();
+            rightArm.position.set(0.21, 0.86, 0.02);
+            rightArm.rotation.x = -0.58;
+            const upperArmR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.08), matSuit);
+            upperArmR.position.y = -0.12;
+            rightArm.add(upperArmR);
+            agentGroup.add(rightArm);
+
+            // Cincin Lantai Interaktif
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: isOwner ? 0xf59e0b : 0x38bdf8,
                 transparent: true,
-                opacity: 0.38,
+                opacity: isOwner ? 0.55 : 0.35,
                 side: THREE.DoubleSide
             });
+            const floorRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.40, 32), ringMat);
+            floorRing.rotation.x = -Math.PI / 2;
+            floorRing.position.set(0, 0.02, 0.05);
+            agentGroup.add(floorRing);
 
-            const ringGeo = new THREE.RingGeometry(0.32, 0.36, 28);
-            const ringMesh = new THREE.Mesh(ringGeo, matAccentGlow);
-            ringMesh.rotation.x = -Math.PI / 2;
-            ringMesh.position.y = 0.015;
-            agentRoot.add(ringMesh);
-
-            const legGroups = [];
-            [-0.085, 0.085].forEach(lx => {
-                const legGroup = new THREE.Group();
-                legGroup.position.set(lx, 0.55, 0);
-
-                const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.11, 0.24), matPants);
-                thigh.position.set(0, -0.03, 0.10);
-                thigh.castShadow = true;
-                legGroup.add(thigh);
-
-                const calf = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.26, 0.12), matPants);
-                calf.position.set(0, -0.19, 0.20);
-                calf.castShadow = true;
-                legGroup.add(calf);
-
-                const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.07, 0.18), matShoe);
-                shoe.position.set(0, -0.33, 0.23);
-                shoe.castShadow = true;
-                legGroup.add(shoe);
-
-                const sole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.024, 0.185), matAccentGlow);
-                sole.position.set(0, -0.37, 0.23);
-                legGroup.add(sole);
-
-                agentRoot.add(legGroup);
-                legGroups.push(legGroup);
-            });
-
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.20), matJacket);
-            torso.position.set(0, 0.72, -0.02);
-            torso.castShadow = true;
-            agentRoot.add(torso);
-
-            const centerShirt = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.33, 0.015), matShirtCenter);
-            centerShirt.position.set(0, 0.72, 0.082);
-            agentRoot.add(centerShirt);
-
-            const verticalStripe = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.27, 0.018), matAccentGlow);
-            verticalStripe.position.set(0, 0.71, 0.086);
-            agentRoot.add(verticalStripe);
-
-            const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.26, 0.10), matJacket);
-            leftArm.position.set(-0.22, 0.72, 0.02);
-            leftArm.rotation.x = -0.35;
-            leftArm.castShadow = true;
-            agentRoot.add(leftArm);
-
-            const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), matSkin);
-            leftHand.position.set(-0.22, 0.60, 0.11);
-            agentRoot.add(leftHand);
-
-            const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.25, 0.10), matJacket);
-            rightArm.position.set(0.22, 0.74, 0.08);
-            rightArm.rotation.x = -0.95;
-            rightArm.rotation.z = 0.18;
-            rightArm.castShadow = true;
-            agentRoot.add(rightArm);
-
-            const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), matSkin);
-            rightHand.position.set(0.18, 0.69, 0.21);
-            agentRoot.add(rightHand);
-
-            const tabletGroup = new THREE.Group();
-            tabletGroup.position.set(0.16, 0.71, 0.27);
-            tabletGroup.rotation.set(0.28, -0.25, 0);
-
-            const tabletPad = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.016, 0.13), matTabletBody);
-            tabletPad.castShadow = true;
-            tabletGroup.add(tabletPad);
-
-            const holoPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.10), matHolo);
-            holoPlane.position.set(0, 0.06, 0);
-            tabletGroup.add(holoPlane);
-            hologramMeshes.push(holoPlane);
-
-            agentRoot.add(tabletGroup);
-
-            const headGroup = new THREE.Group();
-            headGroup.position.set(0, 1.07, 0);
-
-            const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 20), matSkin);
-            headSphere.castShadow = true;
-            headGroup.add(headSphere);
-
-            const hairCap = new THREE.Mesh(
-                new THREE.SphereGeometry(0.216, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
-                matHair
+            // Label Nama & Jabatan
+            const labelTex = createNameplateTexture(roleData.name, roleData.title, isOwner);
+            const labelSprite = new THREE.Sprite(
+                new THREE.SpriteMaterial({ map: labelTex, transparent: true, depthTest: false })
             );
-            headGroup.add(hairCap);
+            labelSprite.position.set(0, 1.54, 0);
+            labelSprite.scale.set(1.06, 0.30, 1);
+            labelSprite.renderOrder = 10;
+            agentGroup.add(labelSprite);
 
-            [-0.085, -0.028, 0.028, 0.085].forEach((px, idx) => {
-                const curl = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.065, 12), matHair);
-                curl.position.set(px, 0.145 + (idx === 1 || idx === 2 ? 0.01 : 0), 0.165);
-                curl.rotation.x = 0.65;
-                headGroup.add(curl);
-            });
-
-            [-0.072, 0.072].forEach(ex => {
-                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), matEyeDark);
-                eye.position.set(ex, 0.01, 0.195);
-                headGroup.add(eye);
-
-                const glint = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), matAccentGlow);
-                glint.position.set(ex + 0.008, 0.018, 0.216);
-                headGroup.add(glint);
-            });
-
-            [-0.115, 0.115].forEach(bx => {
-                const cheek = new THREE.Mesh(new THREE.CircleGeometry(0.028, 12), matBlush);
-                cheek.position.set(bx, -0.04, 0.192);
-                cheek.rotation.y = bx < 0 ? -0.45 : 0.45;
-                headGroup.add(cheek);
-            });
-
-            const smile = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 8, 14, Math.PI), matHair);
-            smile.position.set(0, -0.055, 0.202);
-            smile.rotation.z = Math.PI;
-            headGroup.add(smile);
-
-            const band = new THREE.Mesh(new THREE.TorusGeometry(0.228, 0.018, 10, 24, Math.PI), matHeadphone);
-            headGroup.add(band);
-
-            [-0.225, 0.225].forEach(hx => {
-                const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.045, 16), matHeadphone);
-                cup.rotation.z = Math.PI / 2;
-                cup.position.set(hx, 0, 0);
-                headGroup.add(cup);
-
-                const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.009, 8, 18), matAccentGlow);
-                glowRing.rotation.y = Math.PI / 2;
-                glowRing.position.set(hx + (hx < 0 ? -0.024 : 0.024), 0, 0);
-                headGroup.add(glowRing);
-            });
-
-            const micBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 8), matAccentGlow);
-            micBoom.position.set(-0.18, -0.06, 0.12);
-            micBoom.rotation.x = Math.PI / 2;
-            micBoom.rotation.z = -0.35;
-            headGroup.add(micBoom);
-
-            agentRoot.add(headGroup);
-
-            const hitBox = new THREE.Mesh(
-                new THREE.BoxGeometry(0.65, 1.35, 0.65),
-                new THREE.MeshBasicMaterial({ visible: false })
-            );
-            hitBox.position.set(0, 0.68, 0.05);
-            agentRoot.add(hitBox);
-
-            const worldPos = new THREE.Vector3(x, 0.8, z);
             const agentRecord = {
-                id: `agent-${interactiveAgents.length + 1}`,
-                root: agentRoot,
-                hitMesh: hitBox,
-                ringMesh: ringMesh,
-                headGroup: headGroup,
-                leftArm: leftArm,
-                rightArm: rightArm,
-                tabletGroup: tabletGroup,
-                legs: legGroups,
-                walkPhase: 0,
+                group: agentGroup,
+                headGroup,
+                leftArm,
+                rightArm,
+                floorRing,
+                labelSprite,
+                roleData,
                 homePos: new THREE.Vector3(x, 0, z),
                 homeRotY: rotY,
-                currentPos: new THREE.Vector3(x, 0, z),
                 targetPos: new THREE.Vector3(x, 0, z),
-                targetRotY: rotY,
-                waypoints: [],
-                isMoving: false,
-                workState: 'STANDBY',
-                currentTask: 'Standby di meja kerja — menunggu penugasan',
-                taskProgress: 0,
-                lastArtifact: '',
-                worldPos: worldPos,
-                data: roleData,
+                state: 'WORKING',
+                stateTimer: 8 + Math.random() * 14,
+                phase: Math.random() * Math.PI * 2,
                 chatHistory: [
                     {
                         sender: 'agent',
-                        text: `Halo! Saya **${roleData.name}** (*${roleData.title}*) dari *${roleData.division}*. Tugas utama saya: ${roleData.role} Ada yang bisa saya bantu hari ini?`
+                        text: `Halo! Saya ${roleData.name} (${roleData.title}). Tugas utama saya: ${roleData.role} Ada yang bisa saya bantu hari ini?`
                     }
-                ]
+                ],
+                liveTask: roleData.role,
+                taskProgress: Math.floor(15 + Math.random() * 55),
+                latestArtifact: 'Menunggu perintah atau siklus kerja divisi'
             };
 
-            hitBox.userData.agentRecord = agentRecord;
+            agentGroup.traverse(child => {
+                if (child.isMesh) {
+                    child.userData.agentRecord = agentRecord;
+                }
+            });
+
             interactiveAgents.push(agentRecord);
-            parentGroup.add(agentRoot);
+            parentGroup.add(agentGroup);
+            return agentRecord;
         }
 
         // =========================================================================
-        // INTERAKTIVITAS RAYCASTING, DIREKTORI TIM & CHAT AI AGEN
+        // SISTEM INTERAKSI KLIK, HOVER, DRAWER & API KEY
         // =========================================================================
         function setupInteractions() {
-            const canvas = renderer.domElement;
-            const tooltip = document.getElementById('agent-tooltip');
+            const domElem = renderer.domElement;
 
-            canvas.addEventListener('pointerdown', (e) => {
+            domElem.addEventListener('pointerdown', (e) => {
                 pointerDownPos = { x: e.clientX, y: e.clientY };
             });
 
-            canvas.addEventListener('pointermove', (e) => {
-                mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-                mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-
+            domElem.addEventListener('pointermove', (e) => {
+                updateMouseNDC(e);
                 raycaster.setFromCamera(mouse, camera);
-                const hitMeshes = interactiveAgents.map(a => a.hitMesh);
-                const intersects = raycaster.intersectObjects(hitMeshes, false);
 
-                if (intersects.length > 0) {
-                    const record = intersects[0].object.userData.agentRecord;
-                    hoveredAgent = record;
-                    canvas.style.cursor = 'pointer';
+                const meshes = [];
+                interactiveAgents.forEach(a => a.group.traverse(c => { if (c.isMesh) meshes.push(c); }));
+                const hits = raycaster.intersectObjects(meshes, false);
 
-                    if (tooltip) {
-                        document.getElementById('tooltip-div').innerText = record.data.division;
-                        document.getElementById('tooltip-name').innerText = record.data.name;
-                        document.getElementById('tooltip-role').innerText = record.data.title;
-                        document.getElementById('tooltip-state-badge').innerText = record.workState;
-                        document.getElementById('tooltip-task').innerText = record.currentTask;
-                        document.getElementById('tooltip-dot').className = record.data.isOwner
-                            ? 'w-2 h-2 rounded-full bg-amber-400'
-                            : 'w-2 h-2 rounded-full bg-cyan-400';
-
-                        tooltip.classList.remove('hidden');
-                        const leftPos = Math.min(window.innerWidth - 290, e.clientX + 14);
-                        const topPos = Math.min(window.innerHeight - 110, e.clientY + 14);
-                        tooltip.style.left = `${leftPos}px`;
-                        tooltip.style.top = `${topPos}px`;
+                if (hits.length > 0 && hits[0].object.userData.agentRecord) {
+                    const hitAgent = hits[0].object.userData.agentRecord;
+                    if (hoveredAgent !== hitAgent) {
+                        if (hoveredAgent && hoveredAgent !== selectedAgent) {
+                            hoveredAgent.floorRing.material.opacity = hoveredAgent.roleData.isOwner ? 0.55 : 0.35;
+                        }
+                        hoveredAgent = hitAgent;
+                        if (hoveredAgent !== selectedAgent) {
+                            hoveredAgent.floorRing.material.opacity = 0.85;
+                        }
+                        domElem.style.cursor = 'pointer';
                     }
-                } else {
+                } else if (hoveredAgent) {
+                    if (hoveredAgent !== selectedAgent) {
+                        hoveredAgent.floorRing.material.opacity = hoveredAgent.roleData.isOwner ? 0.55 : 0.35;
+                    }
                     hoveredAgent = null;
-                    canvas.style.cursor = 'grab';
-                    if (tooltip) {
-                        tooltip.classList.add('hidden');
-                    }
+                    domElem.style.cursor = 'grab';
                 }
             });
 
-            canvas.addEventListener('pointerup', (e) => {
+            domElem.addEventListener('pointerup', (e) => {
                 const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-                if (dist < 6 && hoveredAgent) {
-                    openAgentPanel(hoveredAgent);
+                if (dist > 6) return;
+
+                updateMouseNDC(e);
+                raycaster.setFromCamera(mouse, camera);
+
+                const meshes = [];
+                interactiveAgents.forEach(a => a.group.traverse(c => { if (c.isMesh) meshes.push(c); }));
+                const hits = raycaster.intersectObjects(meshes, false);
+
+                if (hits.length > 0 && hits[0].object.userData.agentRecord) {
+                    selectAgent(hits[0].object.userData.agentRecord);
                 }
             });
 
+            // Toggle Left Sidebar Drawer dari Header
             const toggleDrawerBtn = document.getElementById('toggle-left-drawer-btn');
             if (toggleDrawerBtn) {
                 toggleDrawerBtn.addEventListener('click', () => {
-                    const drawer = document.getElementById('left-dashboard-drawer');
-                    if (drawer) drawer.classList.toggle('-translate-x-[120%]');
+                    toggleLeftDrawer();
                 });
             }
 
-            const chatForm = document.getElementById('chat-form');
-            if (chatForm) {
-                chatForm.addEventListener('submit', async (e) => {
+            // Tutup Owner Dropdown saat klik di luar
+            document.addEventListener('click', (e) => {
+                const menu = document.getElementById('owner-dropdown-menu');
+                const btn = document.getElementById('owner-profile-btn');
+                if (menu && !menu.classList.contains('hidden')) {
+                    if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                        menu.classList.add('hidden');
+                    }
+                }
+            });
+
+            // Chat Form Submit (Right Agent Panel)
+            document.getElementById('chat-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('chat-input');
+                const msg = input.value.trim();
+                if (!msg || !selectedAgent) return;
+                input.value = '';
+                sendMessageToAgent(selectedAgent, msg);
+            });
+
+            // Bottom-Right 4-Line Command Chat Submit
+            const bottomCmdForm = document.getElementById('bottom-command-form');
+            const bottomCmdInput = document.getElementById('bottom-command-input');
+            if (bottomCmdForm && bottomCmdInput) {
+                bottomCmdForm.addEventListener('submit', (e) => {
                     e.preventDefault();
-                    const input = document.getElementById('chat-input');
-                    const text = input ? input.value.trim() : '';
-                    if (!text || !selectedAgent) return;
-                    input.value = '';
-                    await sendMessageToAgent(selectedAgent, text);
+                    submitBottomCommandChat();
                 });
-            }
 
-            // Handler Kolom Chat Perintah 4 Baris di Kanan Bawah
-            const cmdForm = document.getElementById('bottom-command-form');
-            const cmdInput = document.getElementById('bottom-command-input');
-            if (cmdInput && cmdForm) {
-                cmdInput.addEventListener('keydown', (e) => {
+                bottomCmdInput.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault();
-                        cmdForm.requestSubmit();
+                        submitBottomCommandChat();
                     }
                 });
 
-                cmdForm.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    const cmdText = cmdInput.value.trim();
-                    if (!cmdText) return;
-                    cmdInput.value = '';
-                    await executeBottomCommand(cmdText);
+                // Mendukung Paste Gambar langsung dari clipboard (Ctrl+V) ke Chat Perintah Owner
+                bottomCmdInput.addEventListener('paste', (e) => {
+                    const items = e.clipboardData?.items;
+                    if (!items) return;
+                    for (let i = 0; i < items.length; i++) {
+                        if (items[i].type.startsWith('image/')) {
+                            const file = items[i].getAsFile();
+                            if (file) {
+                                e.preventDefault();
+                                processCommandRefImageFile(file);
+                            }
+                            break;
+                        }
+                    }
                 });
             }
         }
 
         // =========================================================================
-        // FUNGSI KONTROL DASHBOARD (DRAWER, TABS, MEETING, BRIEF, KAMERA, API MODAL)
+        // UPLOAD & PENGOLAHAN GAMBAR ACUAN GENERATE IMAGE (UNTUK DIBACA API KEY)
         // =========================================================================
-        function initDashboardState() {
-            updateHeaderClock();
-            setInterval(updateHeaderClock, 1000);
-            updateApiConnectionIndicator();
-            checkGeminiServerConnection(false);
-            syncDivisionCardsUI();
-            addOpsLog('SYSTEM', 'SEIYA Studio 3D Virtual Office siap beroperasi (25 AI Agen aktif).');
+        function triggerCommandRefImagePicker() {
+            const input = document.getElementById('command-ref-image-input');
+            if (input) input.click();
         }
 
-        function updateHeaderClock() {
-            const now = new Date();
-            const clockEl = document.getElementById('header-live-clock');
-            const dateEl = document.getElementById('header-live-date');
-            if (clockEl) {
-                clockEl.innerText = now.toLocaleTimeString('id-ID', { hour12: false });
+        function handleCommandRefImageUpload(event) {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+            processCommandRefImageFile(file);
+        }
+
+        function processCommandRefImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                addOpsLog('Format file tidak didukung. Pilih gambar PNG, JPG, atau WEBP.', 'warn');
+                return;
             }
-            if (dateEl) {
-                dateEl.innerText = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+            const maxBytes = 8 * 1024 * 1024; // 8 MB
+            if (file.size > maxBytes) {
+                addOpsLog('Ukuran gambar melebihi 8 MB. Gunakan gambar yang lebih ringkas.', 'warn');
+                return;
             }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const dataUrl = e.target.result;
+                const commaIdx = dataUrl.indexOf(',');
+                const base64Data = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : '';
+                const sizeKb = Math.max(1, Math.round(file.size / 1024));
+
+                commandRefImagePayload = {
+                    name: file.name || 'acuan_gambar.png',
+                    mimeType: file.type || 'image/png',
+                    data: base64Data,
+                    dataUrl: dataUrl,
+                    sizeKb: sizeKb
+                };
+
+                const previewBox = document.getElementById('command-ref-image-preview');
+                const thumbImg = document.getElementById('command-ref-image-thumb');
+                const nameEl = document.getElementById('command-ref-image-name');
+                const metaEl = document.getElementById('command-ref-image-meta');
+                const hintEl = document.getElementById('command-status-hint');
+
+                if (thumbImg) thumbImg.src = dataUrl;
+                if (nameEl) nameEl.textContent = commandRefImagePayload.name;
+                if (metaEl) metaEl.textContent = `${commandRefImagePayload.mimeType.replace('image/', '').toUpperCase()} • ${sizeKb} KB • Siap dibaca API Key`;
+                if (previewBox) previewBox.classList.remove('hidden');
+                if (hintEl) hintEl.textContent = `Acuan terlampir: ${commandRefImagePayload.name}`;
+
+                addOpsLog(`Gambar acuan diunggah: ${commandRefImagePayload.name} (${sizeKb} KB) siap dibaca Gemini API.`, 'info');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearCommandRefImage() {
+            commandRefImagePayload = null;
+            const input = document.getElementById('command-ref-image-input');
+            const previewBox = document.getElementById('command-ref-image-preview');
+            const thumbImg = document.getElementById('command-ref-image-thumb');
+            const hintEl = document.getElementById('command-status-hint');
+
+            if (input) input.value = '';
+            if (thumbImg) thumbImg.src = '';
+            if (previewBox) previewBox.classList.add('hidden');
+            if (hintEl) hintEl.textContent = 'Siap menerima instruksi Pegasus';
+        }
+
+        // Kontrol Sidebar Kiri, Jam Header, dan Dropdown Owner
+        function toggleLeftDrawer(forceState) {
+            const drawer = document.getElementById('left-dashboard-drawer');
+            if (!drawer) return;
+            const shouldOpen = typeof forceState === 'boolean'
+                ? forceState
+                : drawer.classList.contains('-translate-x-full');
+            if (shouldOpen) {
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                drawer.classList.add('-translate-x-full');
+            }
+        }
+
+        function selectSidebarMenu(menuKey) {
+            const menus = ['dashboard', 'team', 'project', 'library', 'settings'];
+            menus.forEach(key => {
+                const btn = document.getElementById(`nav-item-${key}`);
+                const view = document.getElementById(`sidebar-view-${key}`);
+                if (btn) {
+                    if (key === menuKey) {
+                        btn.classList.add('sidebar-nav-active', 'text-white', 'font-semibold');
+                        btn.classList.remove('text-slate-200', 'font-medium');
+                    } else {
+                        btn.classList.remove('sidebar-nav-active', 'text-white', 'font-semibold');
+                        btn.classList.add('text-slate-200', 'font-medium');
+                    }
+                }
+                if (view) {
+                    if (key === menuKey) {
+                        view.classList.remove('hidden');
+                    } else {
+                        view.classList.add('hidden');
+                    }
+                }
+            });
+            toggleLeftDrawer(true);
         }
 
         function toggleOwnerMenu(forceState) {
@@ -4156,68 +4232,657 @@
             }
         }
 
+        function updateHeaderClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            const clockEl = document.getElementById('header-live-clock');
+            if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
+
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const dateStr = `${days[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+            const dateEl = document.getElementById('header-live-date');
+            if (dateEl) dateEl.textContent = dateStr;
+        }
+
+        // Kontrol Command Chat 4 Baris di Sudut Kanan Bawah
+        let selectedCommandTarget = 'ALL';
+
+        function selectCommandManager(targetName) {
+            selectedCommandTarget = targetName;
+            const badge = document.getElementById('command-target-badge');
+            const hint = document.getElementById('command-status-hint');
+
+            ['ALL', 'Dragon', 'Vega', 'Atlas'].forEach(key => {
+                const btn = document.getElementById(`cmd-mgr-${key}`);
+                if (!btn) return;
+                if (key === targetName) {
+                    btn.classList.add('bg-sky-600', 'text-white');
+                    btn.classList.remove('bg-slate-900/90', 'text-cyan-200', 'text-indigo-200', 'text-amber-200');
+                } else {
+                    btn.classList.remove('bg-sky-600', 'text-white');
+                    btn.classList.add('bg-slate-900/90');
+                    if (key === 'Dragon') btn.classList.add('text-cyan-200');
+                    if (key === 'Vega') btn.classList.add('text-indigo-200');
+                    if (key === 'Atlas') btn.classList.add('text-amber-200');
+                }
+            });
+
+            if (targetName === 'ALL') {
+                if (badge) badge.textContent = 'Semua Divisi';
+                if (hint) hint.textContent = commandRefImagePayload ? `Acuan terlampir: ${commandRefImagePayload.name}` : 'Perintah global ke Creative & Video Studio';
+            } else {
+                const agent = interactiveAgents.find(a => a.roleData.name === targetName);
+                if (badge) badge.textContent = agent ? `${agent.roleData.name} • ${agent.roleData.title}` : targetName;
+                if (hint) hint.textContent = commandRefImagePayload ? `Acuan terlampir: ${commandRefImagePayload.name}` : `Terhubung langsung ke ${targetName}`;
+                if (agent) {
+                    selectAgent(agent);
+                }
+            }
+        }
+
+        function resetCommandTarget() {
+            selectCommandManager('ALL');
+            const input = document.getElementById('bottom-command-input');
+            if (input) input.value = '';
+            clearCommandRefImage();
+        }
+
+        function submitBottomCommandChat() {
+            const input = document.getElementById('bottom-command-input');
+            const hint = document.getElementById('command-status-hint');
+            if (!input) return;
+
+            const commandText = input.value.trim();
+            const attachedImage = commandRefImagePayload ? { ...commandRefImagePayload } : null;
+
+            if (!commandText && !attachedImage) return;
+
+            const finalPromptText = commandText || 'Gunakan gambar acuan ini sebagai referensi visual utama untuk generate konsep desain & asset baru.';
+
+            input.value = '';
+            if (attachedImage) {
+                clearCommandRefImage();
+            }
+
+            if (selectedCommandTarget === 'ALL') {
+                const dragon = interactiveAgents.find(a => a.roleData.name === 'Dragon');
+                const vega = interactiveAgents.find(a => a.roleData.name === 'Vega');
+
+                studioOpsState.creativeActiveBrief = finalPromptText;
+                studioOpsState.creativeProgress = 25;
+                studioOpsState.creativeStage = attachedImage ? 'Generate Konsep dari Acuan Gambar' : 'Distribusi Tugas oleh Dragon';
+
+                studioOpsState.videoActiveTitle = finalPromptText;
+                studioOpsState.videoProgress = 25;
+                studioOpsState.videoStage = attachedImage ? 'Adaptasi Visual Video dari Acuan' : 'Perencanaan Pipeline oleh Vega';
+
+                updateDivisionWidgets();
+                addOpsLog(
+                    `Owner (Pegasus) mengirim perintah global${attachedImage ? ` + acuan gambar (${attachedImage.name})` : ''}: "${finalPromptText}"`,
+                    'info'
+                );
+
+                if (dragon) {
+                    selectAgent(dragon);
+                    sendMessageToAgent(dragon, `[Perintah Global Owner Pegasus] ${finalPromptText}`, attachedImage);
+                }
+                if (vega) {
+                    sendMessageToAgent(vega, `[Perintah Global Owner Pegasus] ${finalPromptText}`, attachedImage);
+                }
+                if (hint) hint.textContent = `Terkirim ke Dragon & Vega${attachedImage ? ' + Acuan Gambar' : ''}`;
+            } else {
+                const targetAgent = interactiveAgents.find(a => a.roleData.name === selectedCommandTarget);
+                if (targetAgent) {
+                    selectAgent(targetAgent);
+                    sendMessageToAgent(targetAgent, finalPromptText, attachedImage);
+                    if (hint) hint.textContent = `Perintah dieksekusi oleh ${targetAgent.roleData.name}${attachedImage ? ' (dengan acuan gambar)' : ''}`;
+                }
+            }
+        }
+
+        function updateMouseNDC(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        }
+
+        // =========================================================================
+        // MODAL & MANAJEMEN KONEKSI SERVER GEMINI API (/api/gemini)
+        // =========================================================================
+        let serverGeminiConnected = false;
+
         function openApiModal() {
-            const modal = document.getElementById('api-modal');
-            if (modal) modal.classList.remove('hidden');
+            document.getElementById('api-modal').classList.remove('hidden');
             checkGeminiServerConnection(false);
         }
 
         function closeApiModal() {
-            const modal = document.getElementById('api-modal');
-            if (modal) modal.classList.add('hidden');
+            document.getElementById('api-modal').classList.add('hidden');
         }
 
-        function setSimSpeed(val) {
-            simSpeed = val;
-            [1, 2.5, 5].forEach(s => {
-                const btn = document.getElementById(`speed-${s}`);
-                if (btn) {
-                    btn.className = s === val
-                        ? 'px-2 py-1 rounded-lg text-[10px] font-bold bg-cyan-600 text-white transition'
-                        : 'px-2 py-1 rounded-lg text-[10px] font-bold text-slate-300 hover:bg-slate-800 transition';
+        function updateApiBadgeUI(isConnected, statusDetail = '') {
+            serverGeminiConnected = isConnected;
+            const dot = document.getElementById('header-api-dot');
+            const label = document.getElementById('header-api-label');
+            const sub = document.getElementById('header-office-sub');
+            const panelDot = document.getElementById('panel-live-dot');
+            const panelText = document.getElementById('panel-live-text');
+            const bubbleStatus = document.getElementById('assistant-bubble-status');
+
+            if (isConnected) {
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse shrink-0';
+                if (label) label.textContent = 'Online';
+                if (sub) sub.textContent = 'Office Active • Gemini API Aktif';
+                if (panelDot) panelDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                if (panelText) panelText.textContent = 'Server /api/gemini Aktif';
+                if (bubbleStatus) {
+                    bubbleStatus.innerHTML = 'Semua sistem berjalan <span class="text-sky-300 font-semibold">normal &amp; API terhubung.</span>';
                 }
-            });
-            addOpsLog('SIM', `Kecepatan simulasi diatur ke ${val}x.`);
-        }
-
-        function closeAgentPanel() {
-            const panel = document.getElementById('agent-panel');
-            if (panel) panel.classList.add('hidden');
-            resetCommandTarget();
-        }
-
-        function openAgentByName(name) {
-            const found = interactiveAgents.find(a => a.data.name.toLowerCase() === name.toLowerCase());
-            if (found) {
-                focusOnAgent(found);
-                openAgentPanel(found);
+            } else {
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                if (label) label.textContent = 'Offline / Cek API';
+                if (sub) sub.textContent = statusDetail || 'Office Active • Server API Belum Terhubung';
+                if (panelDot) panelDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+                if (panelText) panelText.textContent = statusDetail || 'Server /api/gemini Belum Terhubung';
+                if (bubbleStatus) {
+                    bubbleStatus.innerHTML = 'Mode simulasi aktif. <span class="text-amber-300 font-semibold">Server API belum merespons.</span>';
+                }
             }
+        }
+
+        async function checkGeminiServerConnection(isManualTest = false) {
+            const modalDot = document.getElementById('api-modal-dot');
+            const modalTitle = document.getElementById('api-modal-state-title');
+            const modalDesc = document.getElementById('api-modal-state-desc');
+            const modalTime = document.getElementById('api-modal-checked-time');
+            const testBtn = document.getElementById('btn-test-gemini-conn');
+
+            if (testBtn && isManualTest) {
+                testBtn.disabled = true;
+                testBtn.textContent = 'Menguji...';
+            }
+
+            if (modalDot) modalDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+            if (modalTitle) {
+                modalTitle.textContent = 'Memeriksa server /api/gemini...';
+                modalTitle.className = 'font-bold text-amber-300';
+            }
+
+            try {
+                const res = await fetch('/api/gemini', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ healthCheck: true })
+                });
+                const data = await res.json().catch(() => ({}));
+                const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                if (modalTime) modalTime.textContent = nowStr;
+
+                if (res.ok && data.connected) {
+                    updateApiBadgeUI(true);
+                    if (modalDot) modalDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+                    if (modalTitle) {
+                        modalTitle.textContent = 'Terhubung ke Gemini API Server';
+                        modalTitle.className = 'font-bold text-emerald-300';
+                    }
+                    if (modalDesc) {
+                        modalDesc.textContent = `Endpoint /api/gemini aktif dengan model ${data.model || 'gemini-2.5-flash'}. Seluruh 25 AI Agen siap mengeksekusi tugas & membaca acuan gambar.`;
+                    }
+                    if (isManualTest) {
+                        addOpsLog(`Uji koneksi server /api/gemini berhasil (${data.model || 'gemini-2.5-flash'}).`, 'success');
+                    }
+                } else {
+                    const errMsg = data?.error || `HTTP ${res.status} — GEMINI_API_KEY belum terkonfigurasi di server.`;
+                    updateApiBadgeUI(false, 'API Server Belum Siap');
+                    if (modalDot) modalDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+                    if (modalTitle) {
+                        modalTitle.textContent = 'Koneksi Server Belum Aktif';
+                        modalTitle.className = 'font-bold text-rose-300';
+                    }
+                    if (modalDesc) modalDesc.textContent = errMsg;
+                    if (isManualTest) {
+                        addOpsLog(`Uji koneksi server gagal: ${errMsg}`, 'warn');
+                    }
+                }
+            } catch (err) {
+                const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                if (modalTime) modalTime.textContent = nowStr;
+                updateApiBadgeUI(false, 'Endpoint /api/gemini Tidak Terjangkau');
+                if (modalDot) modalDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+                if (modalTitle) {
+                    modalTitle.textContent = 'Endpoint /api/gemini Tidak Terjangkau';
+                    modalTitle.className = 'font-bold text-rose-300';
+                }
+                if (modalDesc) {
+                    modalDesc.textContent = 'Pastikan aplikasi dijalankan melalui Vercel (vercel dev / deployment Vercel) dengan GEMINI_API_KEY aktif.';
+                }
+                if (isManualTest) {
+                    addOpsLog('Gagal menjangkau /api/gemini (jalankan melalui server Vercel).', 'warn');
+                }
+            } finally {
+                if (testBtn && isManualTest) {
+                    testBtn.disabled = false;
+                    testBtn.textContent = 'Uji Koneksi Sekarang';
+                }
+            }
+        }
+
+        // =========================================================================
+        // DIREKTORI 25 AGEN & NAVIGASI KAMERA
+        // =========================================================================
+        function buildDirectoryUI() {
+            filterDirectoryList();
         }
 
         function setDirectoryFilter(filterKey) {
             currentDirFilter = filterKey;
             ['ALL', 'EXEC', 'CREATIVE', 'VIDEO'].forEach(k => {
                 const btn = document.getElementById(`filter-${k}`);
-                if (btn) {
-                    btn.className = k === filterKey
-                        ? 'px-2 py-1 rounded-lg bg-sky-600 text-white text-[9px] font-semibold shrink-0'
-                        : 'px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[9px] font-semibold shrink-0';
+                if (!btn) return;
+                if (k === filterKey) {
+                    btn.className = 'px-2 py-1 rounded-lg bg-sky-600 text-white text-[9px] font-semibold shrink-0';
+                } else {
+                    btn.className = 'px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[9px] font-semibold shrink-0';
                 }
             });
-            buildDirectoryUI();
+            filterDirectoryList();
         }
 
         function filterDirectoryList() {
-            buildDirectoryUI();
+            const listEl = document.getElementById('directory-list');
+            const query = (document.getElementById('agent-search-input')?.value || '').toLowerCase();
+            listEl.innerHTML = '';
+
+            const filtered = interactiveAgents.filter(a => {
+                const d = a.roleData;
+                const matchGroup =
+                    currentDirFilter === 'ALL' ||
+                    (currentDirFilter === 'EXEC' && (d.division.includes('Executive') || d.division.includes('Operations') || d.division.includes('Lobby'))) ||
+                    (currentDirFilter === 'CREATIVE' && d.division.includes('Creative')) ||
+                    (currentDirFilter === 'VIDEO' && d.division.includes('Video'));
+
+                const matchQuery = !query ||
+                    d.name.toLowerCase().includes(query) ||
+                    d.title.toLowerCase().includes(query) ||
+                    d.role.toLowerCase().includes(query);
+
+                return matchGroup && matchQuery;
+            });
+
+            filtered.forEach(agent => {
+                const d = agent.roleData;
+                const badgeColor = d.isOwner
+                    ? 'text-amber-300 bg-amber-500/15 border-amber-400/30'
+                    : d.division.includes('Creative')
+                        ? 'text-cyan-300 bg-cyan-500/15 border-cyan-400/30'
+                        : d.division.includes('Video')
+                            ? 'text-indigo-300 bg-indigo-500/15 border-indigo-400/30'
+                            : 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30';
+
+                const card = document.createElement('button');
+                card.className = 'w-full text-left p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-sky-400/40 transition space-y-1';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-white text-xs">${d.name}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold border ${badgeColor}">${d.division.replace('SEIYA AI ', '')}</span>
+                    </div>
+                    <div class="text-[11px] text-sky-300 font-medium">${d.title}</div>
+                    <div class="text-[10px] text-slate-400 line-clamp-1">${d.role}</div>
+                `;
+                card.onclick = () => selectAgent(agent);
+                listEl.appendChild(card);
+            });
         }
 
-        function addOpsLog(tag, message) {
+        function openAgentByName(name) {
+            const found = interactiveAgents.find(a => a.roleData.name.toLowerCase() === name.toLowerCase());
+            if (found) selectAgent(found);
+        }
+
+        // =========================================================================
+        // PANEL CHAT & EKSEKUSI NYATA GEMINI API
+        // =========================================================================
+        function selectAgent(agent) {
+            if (selectedAgent) {
+                selectedAgent.floorRing.material.opacity = selectedAgent.roleData.isOwner ? 0.55 : 0.35;
+                selectedAgent.floorRing.scale.set(1, 1, 1);
+            }
+
+            selectedAgent = agent;
+            selectedAgent.floorRing.material.opacity = 1.0;
+            selectedAgent.floorRing.scale.set(1.25, 1.25, 1.25);
+
+            const d = agent.roleData;
+            document.getElementById('panel-name').textContent = d.name;
+            document.getElementById('panel-title').textContent = `Jabatan: ${d.title}`;
+            document.getElementById('panel-division').textContent = d.division;
+            document.getElementById('panel-location').textContent = `Lokasi: ${d.location}`;
+            document.getElementById('panel-desc').textContent = d.desc;
+
+            const badge = document.getElementById('panel-division');
+            if (d.isOwner) {
+                badge.className = 'inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30';
+            } else if (d.division.includes('Video')) {
+                badge.className = 'inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30';
+            } else {
+                badge.className = 'inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/30';
+            }
+
+            const qpContainer = document.getElementById('quick-prompts');
+            qpContainer.innerHTML = '';
+            (d.quickPrompts || []).forEach(promptText => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-full bg-slate-800 hover:bg-sky-900/60 border border-slate-700 hover:border-sky-400/40 text-[10px] text-slate-200 whitespace-nowrap transition shrink-0';
+                btn.textContent = promptText;
+                btn.onclick = () => sendMessageToAgent(agent, promptText);
+                qpContainer.appendChild(btn);
+            });
+
+            updateSelectedAgentPanel();
+            renderChatHistory(agent);
+
+            const panel = document.getElementById('agent-panel');
+            panel.classList.remove('hidden');
+
+            // Fokuskan kamera ke agen
+            const pos = agent.group.position;
+            controls.target.set(pos.x, 0.85, pos.z);
+            camera.position.set(pos.x + 2.6, 3.6, pos.z + 3.2);
+        }
+
+        function closeAgentPanel() {
+            document.getElementById('agent-panel').classList.add('hidden');
+            if (selectedAgent) {
+                selectedAgent.floorRing.material.opacity = selectedAgent.roleData.isOwner ? 0.55 : 0.35;
+                selectedAgent.floorRing.scale.set(1, 1, 1);
+                selectedAgent = null;
+            }
+        }
+
+        function renderChatHistory(agent) {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            agent.chatHistory.forEach(item => {
+                const bubble = document.createElement('div');
+                if (item.sender === 'user') {
+                    bubble.className = 'ml-6 p-2.5 rounded-2xl rounded-br-sm bg-sky-600 text-white leading-relaxed shadow space-y-1.5';
+                    if (item.imageDataUrl) {
+                        const imgEl = document.createElement('img');
+                        imgEl.src = item.imageDataUrl;
+                        imgEl.alt = item.imageName || 'Acuan Gambar';
+                        imgEl.className = 'w-full max-h-36 object-cover rounded-xl border border-white/25';
+                        bubble.appendChild(imgEl);
+                    }
+                    const textDiv = document.createElement('div');
+                    textDiv.textContent = item.text;
+                    bubble.appendChild(textDiv);
+                } else {
+                    bubble.className = 'mr-4 p-2.5 rounded-2xl rounded-bl-sm bg-slate-800/95 border border-slate-700/80 text-slate-100 leading-relaxed whitespace-pre-line';
+                    bubble.textContent = item.text;
+                }
+                container.appendChild(bubble);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessageToAgent(agent, userText, refImage = null) {
+            agent.chatHistory.push({
+                sender: 'user',
+                text: userText,
+                imageDataUrl: refImage ? refImage.dataUrl : null,
+                imageName: refImage ? refImage.name : null
+            });
+            agent.liveTask = `Mengerjakan: ${userText.slice(0, 42)}...`;
+            agent.taskProgress = 35;
+
+            if (selectedAgent === agent) {
+                renderChatHistory(agent);
+                updateSelectedAgentPanel();
+            }
+
+            const d = agent.roleData;
+            const systemInstruction = `Anda adalah ${d.name}, menjabat sebagai ${d.title} di divisi ${d.division} (SEIYA Studio).
+Peran resmi Anda: ${d.role}
+Deskripsi tugas: ${d.desc}
+Aturan perilaku:
+1. Jawablah dalam Bahasa Indonesia yang profesional, konkret, ringkas, dan sesuai peran jabatan Anda di SEIYA Studio.
+2. Jika diminta membuat konsep, naskah, desain, analisis, atau rencana kerja, langsung berikan hasil kerja nyata yang terstruktur dan siap pakai.
+3. Jika pengguna melampirkan gambar acuan, analisis detail visual gambar tersebut (komposisi, gaya visual, pencahayaan, palet warna, subjek, dan suasana) lalu jadikan acuan utama untuk menyusun konsep maupun prompt generate image yang siap digunakan.
+4. Anda melapor kepada pimpinan/manajer divisi dan Owner (Pegasus).`;
+
+            // Tambahkan indikator mengetik
+            agent.chatHistory.push({
+                sender: 'agent',
+                text: refImage ? '⏳ Membaca gambar acuan & menyusun hasil kerja...' : '⏳ Sedang memproses tugas...'
+            });
+            if (selectedAgent === agent) renderChatHistory(agent);
+
+            try {
+                const requestBody = {
+                    systemInstruction,
+                    userMessage: userText,
+                    agentName: d.name,
+                    agentRole: d.title
+                };
+
+                if (refImage && refImage.data) {
+                    requestBody.referenceImage = {
+                        mimeType: refImage.mimeType,
+                        data: refImage.data,
+                        name: refImage.name
+                    };
+                }
+
+                const response = await fetch('/api/gemini', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const data = await response.json();
+                agent.chatHistory.pop();
+
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || `Server error (${response.status})`);
+                }
+
+                updateApiBadgeUI(true);
+                const reply = data.reply || 'Tugas telah diproses.';
+                agent.chatHistory.push({ sender: 'agent', text: reply });
+                agent.taskProgress = 100;
+                agent.latestArtifact = `Selesai: ${userText.slice(0, 38)}`;
+
+                // Simpan otomatis hasil pekerjaan nyata ke arsip produksi (logo Save di header)
+                saveProductionArtifact(
+                    d.division,
+                    `${d.name}: ${userText.slice(0, 42)}`,
+                    reply
+                );
+                addOpsLog(`${d.name} menyelesaikan instruksi via Gemini API & menyimpan hasil ke arsip.`, 'success');
+            } catch (err) {
+                agent.chatHistory.pop();
+                const fallback = generateLocalRoleFallback(agent, userText, refImage);
+                agent.chatHistory.push({
+                    sender: 'agent',
+                    text: `[Mode Simulasi Lokal — Server /api/gemini: ${err.message}]\n\n${fallback}`
+                });
+                agent.taskProgress = 100;
+                agent.latestArtifact = `Simulasi selesai: ${userText.slice(0, 34)}`;
+            }
+
+            if (selectedAgent === agent) {
+                renderChatHistory(agent);
+                updateSelectedAgentPanel();
+            }
+        }
+
+        function generateLocalRoleFallback(agent, userText, refImage = null) {
+            const d = agent.roleData;
+            if (refImage) {
+                return `Baik, sebagai ${d.title} (${d.name}), saya telah menerima gambar acuan "${refImage.name}" (${refImage.sizeKb} KB) untuk instruksi "${userText}".\n• Status Acuan: Terbaca & siap diproses sebagai referensi gaya visual, komposisi, dan pencahayaan.\n• Prompt Generate Image: "Ultra-detailed studio visual inspired by reference ${refImage.name}, ${userText}, cinematic lighting, crisp 8K composition, SEIYA Studio signature aesthetic."\n• Catatan: Aktifkan endpoint /api/gemini dengan GEMINI_API_KEY untuk ekstraksi visual mendalam otomatis.`;
+            }
+            return `Baik, sebagai ${d.title} (${d.name}), saya telah menindaklanjuti "${userText}".\n• Fokus Eksekusi: ${d.role}\n• Langkah Berikutnya: Menyusun draf deliverable sesuai standar SEIYA Studio dan berkoordinasi dengan Manajer Divisi.`;
+        }
+
+        // =========================================================================
+        // LOGIKA OPERASIONAL DIVISI, PERSETUJUAN OWNER & SIMULASI KANTOR
+        // =========================================================================
+        function initDashboardState() {
+            studioOpsState.pendingApprovals = [
+                {
+                    id: 'apr-1',
+                    division: 'SEIYA AI Video Business',
+                    manager: 'Vega',
+                    title: 'Video #1: Cara AI Mengubah Produksi Konten Kreatif'
+                },
+                {
+                    id: 'apr-2',
+                    division: 'SEIYA AI Creative Studio',
+                    manager: 'Dragon',
+                    title: 'Key Visual & Motion Bumper SEIYA Studio 2026'
+                }
+            ];
+            updateHeaderClock();
+            setInterval(updateHeaderClock, 1000);
+            updateDivisionWidgets();
+            updateProductionSaveUI();
+            renderOwnerApprovalQueue();
+            checkGeminiServerConnection(false);
+            addOpsLog('SEIYA Studio siap. Mengecek koneksi server /api/gemini...', 'info');
+        }
+
+        function saveProductionArtifact(division, title, summaryText) {
+            const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const record = {
+                id: 'prod-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                title,
+                summary: summaryText,
+                time: timeStr
+            };
+            if (division && division.includes('Video')) {
+                studioOpsState.savedVideoOutputs.unshift(record);
+            } else {
+                studioOpsState.savedCreativeOutputs.unshift(record);
+            }
+            updateProductionSaveUI();
+        }
+
+        function updateProductionSaveUI() {
+            const totalCreative = studioOpsState.savedCreativeOutputs.length;
+            const totalVideo = studioOpsState.savedVideoOutputs.length;
+            const totalAll = totalCreative + totalVideo;
+
+            const badge = document.getElementById('header-save-badge');
+            if (badge) badge.textContent = String(totalAll);
+
+            const cTotalEl = document.getElementById('modal-creative-total');
+            const vTotalEl = document.getElementById('modal-video-total');
+            if (cTotalEl) cTotalEl.textContent = `${totalCreative} Hasil`;
+            if (vTotalEl) vTotalEl.textContent = `${totalVideo} Hasil`;
+
+            const cContainer = document.getElementById('saved-creative-outputs');
+            if (cContainer) {
+                if (totalCreative === 0) {
+                    cContainer.innerHTML = '<div class="text-[11px] text-slate-400 italic py-4 text-center">Belum ada hasil produksi Creative yang tersimpan.</div>';
+                } else {
+                    cContainer.innerHTML = '';
+                    studioOpsState.savedCreativeOutputs.forEach(item => {
+                        const card = document.createElement('div');
+                        card.className = 'p-2 rounded-lg bg-slate-950/85 border border-sky-400/20 space-y-1';
+                        card.innerHTML = `
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-white text-[10.5px] truncate">${item.title}</span>
+                                <span class="text-[9px] text-sky-300 font-mono shrink-0">${item.time}</span>
+                            </div>
+                            <p class="text-[10px] text-slate-300 line-clamp-2 leading-snug">${item.summary}</p>
+                        `;
+                        cContainer.appendChild(card);
+                    });
+                }
+            }
+
+            const vContainer = document.getElementById('saved-video-outputs');
+            if (vContainer) {
+                if (totalVideo === 0) {
+                    vContainer.innerHTML = '<div class="text-[11px] text-slate-400 italic py-4 text-center">Belum ada hasil produksi Video Business yang tersimpan.</div>';
+                } else {
+                    vContainer.innerHTML = '';
+                    studioOpsState.savedVideoOutputs.forEach(item => {
+                        const card = document.createElement('div');
+                        card.className = 'p-2 rounded-lg bg-slate-950/85 border border-indigo-400/20 space-y-1';
+                        card.innerHTML = `
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-white text-[10.5px] truncate">${item.title}</span>
+                                <span class="text-[9px] text-indigo-300 font-mono shrink-0">${item.time}</span>
+                            </div>
+                            <p class="text-[10px] text-slate-300 line-clamp-2 leading-snug">${item.summary}</p>
+                        `;
+                        vContainer.appendChild(card);
+                    });
+                }
+            }
+        }
+
+        function toggleProductionSaveModal(forceState) {
+            const modal = document.getElementById('production-save-modal');
+            if (!modal) return;
+            if (typeof forceState === 'boolean') {
+                modal.classList.toggle('hidden', !forceState);
+            } else {
+                modal.classList.toggle('hidden');
+            }
+            updateProductionSaveUI();
+        }
+
+        function downloadAllProductionOutputs() {
+            const lines = [
+                '=== ARSIP HASIL PRODUKSI SEIYA STUDIO ===',
+                `Waktu Unduh: ${new Date().toLocaleString('id-ID')}`,
+                '',
+                '--- 1. SEIYA AI CREATIVE STUDIO ---'
+            ];
+            if (studioOpsState.savedCreativeOutputs.length === 0) {
+                lines.push('(Belum ada hasil tersimpan)');
+            } else {
+                studioOpsState.savedCreativeOutputs.forEach((item, idx) => {
+                    lines.push(`${idx + 1}. [${item.time}] ${item.title}`);
+                    lines.push(`   ${item.summary.replace(/\n/g, ' ')}`);
+                });
+            }
+            lines.push('', '--- 2. SEIYA AI VIDEO BUSINESS ---');
+            if (studioOpsState.savedVideoOutputs.length === 0) {
+                lines.push('(Belum ada hasil tersimpan)');
+            } else {
+                studioOpsState.savedVideoOutputs.forEach((item, idx) => {
+                    lines.push(`${idx + 1}. [${item.time}] ${item.title}`);
+                    lines.push(`   ${item.summary.replace(/\n/g, ' ')}`);
+                });
+            }
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SEIYA_Studio_Hasil_Produksi_${new Date().toISOString().slice(0, 10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            addOpsLog('Laporan hasil produksi Creative & Video Business diunduh (.txt).', 'success');
+        }
+
+        function addOpsLog(message, type = 'info') {
             const feed = document.getElementById('ops-log-feed');
             if (!feed) return;
-            const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const color = type === 'success' ? 'text-emerald-300' : type === 'warn' ? 'text-amber-300' : 'text-cyan-300';
             const row = document.createElement('div');
-            row.className = 'text-slate-300 leading-snug border-b border-slate-800/60 pb-1';
-            row.innerHTML = `<span class="text-slate-500">[${timeStr}]</span> <span class="text-sky-400 font-bold">${tag}:</span> ${message}`;
+            row.className = 'leading-snug border-b border-slate-900 pb-1';
+            row.innerHTML = `<span class="text-slate-500">[${time}]</span> <span class="${color}">${message}</span>`;
             feed.prepend(row);
             while (feed.children.length > 35) {
                 feed.removeChild(feed.lastChild);
@@ -4229,15 +4894,18 @@
             if (feed) feed.innerHTML = '';
         }
 
-        function syncDivisionCardsUI() {
+        function updateDivisionWidgets() {
             const cInfo = document.getElementById('creative-project-info');
             const cBar = document.getElementById('creative-progress-bar');
             const cStage = document.getElementById('creative-stage-label');
             const cDone = document.getElementById('creative-done-count');
-            if (cInfo) cInfo.innerText = studioOpsState.creativeActiveBrief;
+            const cPill = document.getElementById('creative-status-pill');
+
+            if (cInfo) cInfo.textContent = studioOpsState.creativeActiveBrief;
             if (cBar) cBar.style.width = `${studioOpsState.creativeProgress}%`;
-            if (cStage) cStage.innerText = `Tahap: ${studioOpsState.creativeStage}`;
-            if (cDone) cDone.innerText = `Selesai: ${studioOpsState.creativeProjectsDone} proyek`;
+            if (cStage) cStage.textContent = `Tahap: ${studioOpsState.creativeStage}`;
+            if (cDone) cDone.textContent = `Selesai: ${studioOpsState.creativeProjectsDone} proyek`;
+            if (cPill) cPill.textContent = `${studioOpsState.creativeProgress}%`;
 
             const vTarget = document.getElementById('video-daily-target');
             const vInfo = document.getElementById('video-project-info');
@@ -4245,1205 +4913,260 @@
             const vStage = document.getElementById('video-stage-label');
             const vPub = document.getElementById('video-published-count');
             const vRev = document.getElementById('video-rev-est');
-            if (vTarget) vTarget.innerText = `${studioOpsState.videosPublishedToday} / ${studioOpsState.videoDailyGoal} Video`;
-            if (vInfo) vInfo.innerText = studioOpsState.videoActiveTitle;
+
+            if (vTarget) vTarget.textContent = `${studioOpsState.videosPublishedToday} / ${studioOpsState.videoDailyGoal} Video`;
+            if (vInfo) vInfo.textContent = studioOpsState.videoActiveTitle;
             if (vBar) vBar.style.width = `${studioOpsState.videoProgress}%`;
-            if (vStage) vStage.innerText = `Tahap: ${studioOpsState.videoStage}`;
-            if (vPub) vPub.innerText = `Terbit: ${studioOpsState.videosPublishedToday} Video`;
-            if (vRev) vRev.innerText = `Rp${studioOpsState.projectedRevenueIdr.toLocaleString('id-ID')}`;
+            if (vStage) vStage.textContent = `Tahap: ${studioOpsState.videoStage}`;
+            if (vPub) vPub.textContent = `Terbit: ${studioOpsState.videosPublishedToday} Video`;
+            if (vRev) vRev.textContent = `Rp${studioOpsState.projectedRevenueIdr.toLocaleString('id-ID')}`;
 
             const kpiOut = document.getElementById('kpi-output-count');
             if (kpiOut) {
-                kpiOut.innerText = `${studioOpsState.creativeProjectsDone} Proyek • ${studioOpsState.videosPublishedToday} Video`;
-            }
-
-            const totalSaved = studioOpsState.savedCreativeOutputs.length + studioOpsState.savedVideoOutputs.length;
-            const saveBadge = document.getElementById('header-save-badge');
-            if (saveBadge) saveBadge.innerText = totalSaved;
-
-            // Sinkronisasi Antrean Persetujuan Owner
-            const appSec = document.getElementById('owner-approval-section');
-            const appList = document.getElementById('owner-approval-list');
-            const appCount = document.getElementById('approval-count-label');
-            if (appSec && appList && appCount) {
-                if (studioOpsState.pendingApprovals.length === 0) {
-                    appSec.classList.add('hidden');
-                } else {
-                    appSec.classList.remove('hidden');
-                    appCount.innerText = `${studioOpsState.pendingApprovals.length} item`;
-                    appList.innerHTML = '';
-                    studioOpsState.pendingApprovals.forEach((item, idx) => {
-                        const card = document.createElement('div');
-                        card.className = 'p-1.5 rounded-lg bg-slate-950/80 border border-amber-400/30 flex items-center justify-between gap-1.5';
-                        card.innerHTML = `
-                            <div class="min-w-0">
-                                <div class="text-[9.5px] font-semibold text-white truncate">${item.title}</div>
-                                <div class="text-[8.5px] text-amber-300/80">Oleh ${item.manager}</div>
-                            </div>
-                            <button onclick="approveDeliverable(${idx})" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[9px] font-bold shrink-0">ACC</button>
-                        `;
-                        appList.appendChild(card);
-                    });
-                }
+                kpiOut.textContent = `${studioOpsState.creativeProjectsDone} Proyek • ${studioOpsState.videosPublishedToday} Video`;
             }
         }
 
-        function approveDeliverable(idx) {
-            const item = studioOpsState.pendingApprovals[idx];
-            if (!item) return;
-            studioOpsState.pendingApprovals.splice(idx, 1);
-            const timestamp = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            if (item.division === 'VIDEO') {
-                studioOpsState.videosPublishedToday += 1;
-                studioOpsState.projectedRevenueIdr += 100000;
-                studioOpsState.videoProgress = 100;
-                studioOpsState.savedVideoOutputs.unshift({
-                    title: item.title,
-                    by: item.manager,
-                    time: timestamp,
-                    detail: 'Status: Terbit & Terarsip (Est. Rp100.000)'
-                });
-            } else {
-                studioOpsState.creativeProjectsDone += 1;
-                studioOpsState.creativeProgress = 100;
-                studioOpsState.savedCreativeOutputs.unshift({
-                    title: item.title,
-                    by: item.manager,
-                    time: timestamp,
-                    detail: 'Status: Selesai & Terarsip'
-                });
+        function renderOwnerApprovalQueue() {
+            const section = document.getElementById('owner-approval-section');
+            const list = document.getElementById('owner-approval-list');
+            const countLabel = document.getElementById('approval-count-label');
+            if (!section || !list) return;
+
+            if (studioOpsState.pendingApprovals.length === 0) {
+                section.classList.add('hidden');
+                return;
             }
-            addOpsLog('OWNER ACC', `Menyetujui & menyimpan rilis: ${item.title}`);
-            syncDivisionCardsUI();
-            renderSavedProductionModal();
+
+            section.classList.remove('hidden');
+            countLabel.textContent = `${studioOpsState.pendingApprovals.length} item`;
+            list.innerHTML = '';
+
+            studioOpsState.pendingApprovals.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'p-2 rounded-xl bg-slate-950/90 border border-amber-500/30 space-y-1.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-[10px] text-amber-300 font-semibold">
+                        <span>${item.division.replace('SEIYA AI ', '')}</span>
+                        <span>Mgr: ${item.manager}</span>
+                    </div>
+                    <div class="text-[11px] text-white font-medium leading-snug">${item.title}</div>
+                    <div class="flex gap-1.5 pt-0.5">
+                        <button onclick="approveOwnerItem('${item.id}', true)" class="flex-1 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition">ACC &amp; Terbitkan</button>
+                        <button onclick="approveOwnerItem('${item.id}', false)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-slate-300 text-[10px] font-semibold transition">Revisi</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function approveOwnerItem(id, isApproved) {
+            const idx = studioOpsState.pendingApprovals.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            const item = studioOpsState.pendingApprovals.splice(idx, 1)[0];
+
+            if (isApproved) {
+                if (item.division.includes('Video')) {
+                    studioOpsState.videosPublishedToday += 1;
+                    studioOpsState.projectedRevenueIdr += 110000;
+                    saveProductionArtifact('SEIYA AI Video Business', item.title, `Disetujui Owner (Pegasus) & diterbitkan oleh Lyra (Mgr: ${item.manager}).`);
+                    addOpsLog(`Owner (Pegasus) menyetujui "${item.title}". Lyra menerbitkan ke platform!`, 'success');
+                } else {
+                    studioOpsState.creativeProjectsDone += 1;
+                    saveProductionArtifact('SEIYA AI Creative Studio', item.title, `Disetujui Owner (Pegasus) & lulus QC Virgo (Mgr: ${item.manager}).`);
+                    addOpsLog(`Owner (Pegasus) menyetujui proyek "${item.title}" dari Dragon.`, 'success');
+                }
+            } else {
+                addOpsLog(`Owner meminta revisi untuk "${item.title}" kepada ${item.manager}.`, 'warn');
+            }
+
+            updateDivisionWidgets();
+            renderOwnerApprovalQueue();
         }
 
         function submitNewCreativeBrief() {
             const input = document.getElementById('creative-brief-input');
-            const title = input ? input.value.trim() : '';
+            const title = input.value.trim();
             if (!title) return;
             input.value = '';
+
             studioOpsState.creativeActiveBrief = title;
-            studioOpsState.creativeProgress = 20;
-            studioOpsState.creativeStage = 'Konsep & Desain Awal';
-            const pill = document.getElementById('creative-status-pill');
-            if (pill) pill.innerText = 'Aktif';
-
-            interactiveAgents
-                .filter(a => a.data.division === 'SEIYA AI Creative Studio')
-                .forEach(ag => {
-                    returnAgentToDesk(ag, 'WORKING', `Brief: "${title.slice(0, 38)}"`);
-                    ag.taskProgress = 25;
-                });
-
-            studioOpsState.pendingApprovals.push({
-                title: `Proyek: ${title}`,
-                manager: 'Dragon',
-                division: 'CREATIVE'
-            });
-
-            addOpsLog('BRIEF', `Brief baru didistribusikan: "${title}"`);
-            syncDivisionCardsUI();
-            buildDirectoryUI();
+            studioOpsState.creativeProgress = 15;
+            studioOpsState.creativeStage = 'Pembagian Tugas oleh Dragon';
+            updateDivisionWidgets();
+            addOpsLog(`Brief baru dikirim ke Dragon (Creative Manager): "${title}"`, 'info');
         }
 
-        function triggerDivisionMeeting(divisionKey) {
-            const targetDiv = divisionKey === 'CREATIVE' ? 'SEIYA AI Creative Studio' : 'SEIYA AI Video Business';
-            const participants = interactiveAgents.filter(a => a.data.division === targetDiv);
+        function setSimSpeed(speed) {
+            simSpeed = speed;
+            ['1', '2.5', '5'].forEach(s => {
+                const btn = document.getElementById(`speed-${s}`);
+                if (!btn) return;
+                if (parseFloat(s) === speed) {
+                    btn.className = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-cyan-600 text-white transition';
+                } else {
+                    btn.className = 'px-2 py-1 rounded-lg text-[10px] font-bold text-slate-300 hover:bg-slate-800 transition';
+                }
+            });
+            addOpsLog(`Kecepatan simulasi diatur ke ${speed}x.`, 'info');
+        }
 
-            participants.forEach((ag, idx) => {
-                releaseAllFacilitySlots(ag);
-                ag.workState = 'MEETING';
-                ag.currentTask = `Rapat Koordinasi ${targetDiv}`;
-                const isNorthSide = idx % 2 === 0;
-                const col = Math.floor(idx / 2);
-                const seatX = -1.62 + col * 0.505;
-                const seatZ = isNorthSide ? -8.32 : -6.18;
-                const rotY = isNorthSide ? 0 : Math.PI;
-                sendAgentToLocation(ag, new THREE.Vector3(seatX, 0, seatZ), rotY);
+        function triggerDivisionMeeting(divKey) {
+            const meetingSeats = [
+                [-1.6, -8.3], [-0.6, -8.3], [0.4, -8.3], [1.4, -8.3],
+                [-1.6, -6.2], [-0.6, -6.2], [0.4, -6.2], [1.4, -6.2]
+            ];
+            let seatIdx = 0;
+
+            interactiveAgents.forEach(agent => {
+                const div = agent.roleData.division;
+                const match = (divKey === 'CREATIVE' && div.includes('Creative')) ||
+                              (divKey === 'VIDEO' && div.includes('Video'));
+                if (match && seatIdx < meetingSeats.length) {
+                    const [sx, sz] = meetingSeats[seatIdx++];
+                    agent.targetPos.set(sx, 0, sz);
+                    agent.state = 'MEETING';
+                    agent.stateTimer = 28;
+                    agent.liveTask = 'Rapat koordinasi di Room Meeting';
+                }
             });
 
-            controls.target.set(0.15, 0.8, -7.25);
-            camera.position.set(0.15, 6.2, -1.8);
-            controls.update();
-
-            addOpsLog('MEETING', `Memanggil ${participants.length} agen ${targetDiv} ke Room Meeting.`);
-            buildDirectoryUI();
+            addOpsLog(`Tim ${divKey === 'CREATIVE' ? 'Creative Studio' : 'Video Business'} dipanggil ke Room Meeting.`, 'info');
         }
 
         function endAllMeetings() {
-            const meetingAgents = interactiveAgents.filter(a => a.workState === 'MEETING');
-            meetingAgents.forEach(ag => {
-                returnAgentToDesk(ag, 'STANDBY', 'Kembali dari rapat — standby di meja kerja');
+            interactiveAgents.forEach(agent => {
+                agent.targetPos.copy(agent.homePos);
+                agent.state = 'WORKING';
+                agent.liveTask = agent.roleData.role;
             });
-            addOpsLog('MEETING', 'Rapat selesai. Seluruh peserta kembali ke meja masing-masing.');
-            buildDirectoryUI();
+            addOpsLog('Seluruh peserta rapat kembali ke meja kerja masing-masing.', 'info');
         }
 
-        function toggleLeftDrawer(show) {
-            const drawer = document.getElementById('left-dashboard-drawer');
-            if (!drawer) return;
-            if (show) {
-                drawer.classList.remove('-translate-x-[120%]');
-            } else {
-                drawer.classList.add('-translate-x-[120%]');
-            }
-        }
-
-        function selectSidebarMenu(menuKey) {
-            const menuKeys = ['dashboard', 'team', 'project', 'library', 'settings'];
-            menuKeys.forEach(k => {
-                const navBtn = document.getElementById(`nav-item-${k}`);
-                const viewEl = document.getElementById(`sidebar-view-${k}`);
-                if (navBtn) {
-                    if (k === menuKey) {
-                        navBtn.className = 'w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition sidebar-nav-active';
-                    } else {
-                        navBtn.className = 'w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-slate-200 hover:bg-sky-900/45 hover:text-white transition';
-                    }
-                }
-                if (viewEl) {
-                    viewEl.classList.toggle('hidden', k !== menuKey);
-                }
-            });
-            if (menuKey === 'team') {
-                buildDirectoryUI();
-            } else if (menuKey === 'dashboard') {
-                resetDashboardToInitialView();
-            }
-        }
-
-        function resetDashboardToInitialView() {
-            // Kembalikan kamera & target orbit ke posisi awal membuka halaman
-            if (camera && controls) {
-                camera.position.set(0, 21, 21);
-                controls.target.set(0, 0.5, 0);
-                controls.update();
-            }
-            // Pastikan panel kiri terbuka penuh & tutup modal/panel tambahan
-            toggleLeftDrawer(true);
-            toggleOwnerMenu(false);
-            toggleProductionSaveModal(false);
-            closeApiModal();
-            resetCommandTarget();
-            endAllMeetings();
-            syncDivisionCardsUI();
-            addOpsLog('DASHBOARD', 'Tampilan dikembalikan ke posisi awal dashboard studio.');
-        }
-
-        function toggleProductionSaveModal(forceState) {
-            const modal = document.getElementById('production-save-modal');
-            if (!modal) return;
-            const willOpen = typeof forceState === 'boolean' ? forceState : modal.classList.contains('hidden');
-            modal.classList.toggle('hidden', !willOpen);
-            if (willOpen) {
-                renderSavedProductionModal();
-            }
-        }
-
-        function renderSavedProductionModal() {
-            const cList = document.getElementById('saved-creative-outputs');
-            const vList = document.getElementById('saved-video-outputs');
-            const cTotal = document.getElementById('modal-creative-total');
-            const vTotal = document.getElementById('modal-video-total');
-
-            if (cTotal) cTotal.innerText = `${studioOpsState.savedCreativeOutputs.length} Hasil`;
-            if (vTotal) vTotal.innerText = `${studioOpsState.savedVideoOutputs.length} Hasil`;
-
-            if (cList) {
-                if (studioOpsState.savedCreativeOutputs.length === 0) {
-                    cList.innerHTML = '<div class="text-[11px] text-slate-400 italic py-4 text-center">Belum ada hasil produksi Creative yang tersimpan.</div>';
-                } else {
-                    cList.innerHTML = studioOpsState.savedCreativeOutputs.map(item => `
-                        <div class="p-2 rounded-lg bg-slate-950/80 border border-sky-400/20 space-y-0.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-bold text-white text-[10.5px] truncate">${item.title}</span>
-                                <span class="text-[9px] text-sky-300 shrink-0">${item.time}</span>
-                            </div>
-                            <div class="text-[9.5px] text-slate-300 line-clamp-2">${item.detail}</div>
-                            <div class="text-[9px] text-sky-400/80">PIC: ${item.by}</div>
-                        </div>
-                    `).join('');
-                }
-            }
-
-            if (vList) {
-                if (studioOpsState.savedVideoOutputs.length === 0) {
-                    vList.innerHTML = '<div class="text-[11px] text-slate-400 italic py-4 text-center">Belum ada hasil produksi Video Business yang tersimpan.</div>';
-                } else {
-                    vList.innerHTML = studioOpsState.savedVideoOutputs.map(item => `
-                        <div class="p-2 rounded-lg bg-slate-950/80 border border-indigo-400/20 space-y-0.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-bold text-white text-[10.5px] truncate">${item.title}</span>
-                                <span class="text-[9px] text-indigo-300 shrink-0">${item.time}</span>
-                            </div>
-                            <div class="text-[9.5px] text-slate-300 line-clamp-2">${item.detail}</div>
-                            <div class="text-[9px] text-indigo-400/80">PIC: ${item.by}</div>
-                        </div>
-                    `).join('');
-                }
-            }
-        }
-
-        function downloadAllProductionOutputs() {
-            const lines = [
-                '=== LAPORAN HASIL PRODUKSI SEIYA STUDIO ===',
-                `Tanggal: ${new Date().toLocaleString('id-ID')}`,
-                '',
-                `--- SEIYA AI CREATIVE STUDIO (${studioOpsState.savedCreativeOutputs.length} Hasil) ---`,
-                ...(studioOpsState.savedCreativeOutputs.length
-                    ? studioOpsState.savedCreativeOutputs.map((x, i) => `${i + 1}. [${x.time}] ${x.title} (PIC: ${x.by})\n   ${x.detail}`)
-                    : ['Belum ada hasil tersimpan.']),
-                '',
-                `--- SEIYA AI VIDEO BUSINESS (${studioOpsState.savedVideoOutputs.length} Hasil) ---`,
-                ...(studioOpsState.savedVideoOutputs.length
-                    ? studioOpsState.savedVideoOutputs.map((x, i) => `${i + 1}. [${x.time}] ${x.title} (PIC: ${x.by})\n   ${x.detail}`)
-                    : ['Belum ada hasil tersimpan.'])
-            ];
-            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Hasil_Produksi_SEIYA_Studio_${Date.now()}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        function updateCommandManagerPills(activeKey) {
-            const keys = ['ALL', 'Dragon', 'Vega', 'Atlas'];
-            keys.forEach(k => {
-                const btn = document.getElementById(`cmd-mgr-${k}`);
-                if (!btn) return;
-                if (k === activeKey) {
-                    btn.className = 'px-2 py-0.5 rounded-lg bg-sky-600 border border-sky-300/60 text-white text-[9.5px] font-bold shadow transition shrink-0';
-                } else if (k === 'Dragon') {
-                    btn.className = 'px-2 py-0.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-cyan-200 text-[9.5px] font-semibold transition shrink-0';
-                } else if (k === 'Vega') {
-                    btn.className = 'px-2 py-0.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/30 text-indigo-200 text-[9.5px] font-semibold transition shrink-0';
-                } else if (k === 'Atlas') {
-                    btn.className = 'px-2 py-0.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-amber-500/30 text-amber-200 text-[9.5px] font-semibold transition shrink-0';
-                } else {
-                    btn.className = 'px-2 py-0.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[9.5px] font-semibold transition shrink-0';
-                }
-            });
-        }
-
-        function selectCommandManager(managerKey) {
-            if (managerKey === 'ALL') {
-                resetCommandTarget();
-                return;
-            }
-            const mgrAgent = interactiveAgents.find(a => a.data.name.toLowerCase() === managerKey.toLowerCase());
-            if (mgrAgent) {
-                // Kembalikan AI Manager lain yang sebelumnya dipanggil ke ruangan Pegasus agar kembali bekerja di mejanya
-                ['Dragon', 'Vega', 'Atlas'].forEach(otherName => {
-                    if (otherName.toLowerCase() !== managerKey.toLowerCase()) {
-                        const otherMgr = interactiveAgents.find(a => a.data.name.toLowerCase() === otherName.toLowerCase());
-                        if (otherMgr && otherMgr.currentTask === 'Menghadap Owner (Pegasus) di Executive Room') {
-                            returnAgentToDesk(otherMgr, 'WORKING', 'Kembali ke meja kerja — melanjutkan operasional');
-                        }
-                    }
-                });
-
-                // Panggil AI Manager yang sedang diklik menghampiri kursi tamu di depan meja Pegasus (Executive Room)
-                releaseAllFacilitySlots(mgrAgent);
-                mgrAgent.workState = 'MEETING';
-                mgrAgent.currentTask = 'Menghadap Owner (Pegasus) di Executive Room';
-
-                const guestSeats = {
-                    Dragon: { x: -7.10, z: -5.05 },
-                    Vega: { x: -6.00, z: -5.05 },
-                    Atlas: { x: -6.55, z: -4.85 }
-                };
-                const targetSeat = guestSeats[mgrAgent.data.name] || { x: -6.55, z: -5.05 };
-                sendAgentToLocation(mgrAgent, new THREE.Vector3(targetSeat.x, 0, targetSeat.z), Math.PI);
-
-                // Arahkan kamera ke Executive Room agar terlihat menghampiri Pegasus
-                controls.target.set(-6.55, 0.85, -5.85);
-                camera.position.set(-4.35, 4.4, -2.65);
-                controls.update();
-
-                // Tetapkan sebagai target perintah aktif tanpa membuka panel chat kanan atas
-                selectedAgent = mgrAgent;
-                updateCommandManagerPills(mgrAgent.data.name);
-                const panel = document.getElementById('agent-panel');
-                if (panel) panel.classList.add('hidden');
-                const cmdBadge = document.getElementById('command-target-badge');
-                if (cmdBadge) cmdBadge.innerText = mgrAgent.data.name;
-
-                addOpsLog('PEGASUS', `Memanggil ${mgrAgent.data.name} (${mgrAgent.data.title}) ke Executive Room.`);
-                const hint = document.getElementById('command-status-hint');
-                if (hint) hint.innerText = `${mgrAgent.data.name} menghampiri ruangan Pegasus — tulis perintah di bawah`;
-                const input = document.getElementById('bottom-command-input');
-                if (input) input.focus();
-                buildDirectoryUI();
-            }
-        }
-
-        function resetCommandTarget() {
-            // Kembalikan AI Manager yang sedang menghadap Pegasus ke meja kerjanya masing-masing
-            ['Dragon', 'Vega', 'Atlas'].forEach(mgrName => {
-                const mgr = interactiveAgents.find(a => a.data.name.toLowerCase() === mgrName.toLowerCase());
-                if (mgr && mgr.currentTask === 'Menghadap Owner (Pegasus) di Executive Room') {
-                    returnAgentToDesk(mgr, 'STANDBY', 'Standby di meja kerja — menunggu penugasan');
-                }
-            });
-
-            selectedAgent = null;
-            updateCommandManagerPills('ALL');
-            const panel = document.getElementById('agent-panel');
-            if (panel) panel.classList.add('hidden');
-            const badge = document.getElementById('command-target-badge');
-            if (badge) badge.innerText = 'Semua Divisi';
-            const hint = document.getElementById('command-status-hint');
-            if (hint) hint.innerText = 'Target: Seluruh Studio (Creative & Video)';
-            buildDirectoryUI();
-        }
-
-        function conveneMainMeetingRoom(divisionKeys, taskSummary) {
-            const participants = [];
-            const atlasAgent = interactiveAgents.find(a => a.data.name === 'Atlas');
-
-            // Sertakan Direktur Operasional (Atlas) di kursi pimpinan rapat
-            if (atlasAgent) {
-                releaseAllFacilitySlots(atlasAgent);
-                atlasAgent.workState = 'MEETING';
-                atlasAgent.currentTask = `Rapat Koordinasi: "${taskSummary.slice(0, 36)}"`;
-                sendAgentToLocation(atlasAgent, new THREE.Vector3(2.62, 0, -7.62), -Math.PI / 2);
-            }
-
-            if (divisionKeys.includes('CREATIVE')) {
-                participants.push(...interactiveAgents.filter(a => a.data.division === 'SEIYA AI Creative Studio'));
-            }
-            if (divisionKeys.includes('VIDEO')) {
-                participants.push(...interactiveAgents.filter(a => a.data.division === 'SEIYA AI Video Business'));
-            }
-
-            // Sebarkan AI Manager & seluruh anggota tim ke kursi Room Meeting Utama (sisi Utara, Selatan, dan Barat)
-            participants.forEach((ag, idx) => {
-                releaseAllFacilitySlots(ag);
-                ag.workState = 'MEETING';
-                ag.currentTask = `Rapat Tim: "${taskSummary.slice(0, 38)}"`;
-
-                let seatX = 0;
-                let seatZ = -8.32;
-                let rotY = 0;
-
-                if (idx < 16) {
-                    const isNorthSide = idx % 2 === 0;
-                    const col = Math.floor(idx / 2);
-                    seatX = -1.62 + col * 0.505;
-                    seatZ = isNorthSide ? -8.32 : -6.18;
-                    rotY = isNorthSide ? 0 : Math.PI;
-                } else {
-                    const westZSlots = [-7.72, -7.25, -6.78];
-                    const wIdx = (idx - 16) % westZSlots.length;
-                    seatX = -2.28;
-                    seatZ = westZSlots[wIdx];
-                    rotY = Math.PI / 2;
-                }
-
-                sendAgentToLocation(ag, new THREE.Vector3(seatX, 0, seatZ), rotY);
-            });
-
-            // Fokuskan kamera ke Ruang Rapat Utama
-            controls.target.set(0.15, 0.85, -7.25);
-            camera.position.set(0.15, 6.2, -1.8);
-            controls.update();
-            buildDirectoryUI();
-        }
-
-        async function executeBottomCommand(commandText) {
-            const hint = document.getElementById('command-status-hint');
-            const lower = commandText.toLowerCase();
-
-            // Jika sedang memilih AI Manager atau agen spesifik
-            if (selectedAgent) {
-                const targetAgent = selectedAgent;
-                if (hint) hint.innerText = `Mengirim perintah ke ${targetAgent.data.name}...`;
-                await sendMessageToAgent(targetAgent, commandText);
-
-                // Setelah menerima perintah, AI Manager + Direktur Operasional (Atlas) + anggota tim menuju Ruang Rapat Utama
-                let divisionsToConvene = [];
-                if (targetAgent.data.name === 'Dragon' || targetAgent.data.division === 'SEIYA AI Creative Studio') {
-                    divisionsToConvene = ['CREATIVE'];
-                    studioOpsState.creativeActiveBrief = commandText.slice(0, 75);
-                    studioOpsState.creativeProgress = 30;
-                    studioOpsState.creativeStage = 'Rapat Briefing Tim Creative';
-                    const pill = document.getElementById('creative-status-pill');
-                    if (pill) pill.innerText = 'Rapat';
-                    studioOpsState.pendingApprovals.push({
-                        title: `Proyek: ${commandText.slice(0, 48)}`,
-                        manager: 'Dragon',
-                        division: 'CREATIVE'
-                    });
-                } else if (targetAgent.data.name === 'Vega' || targetAgent.data.division === 'SEIYA AI Video Business') {
-                    divisionsToConvene = ['VIDEO'];
-                    studioOpsState.videoActiveTitle = commandText.slice(0, 75);
-                    studioOpsState.videoProgress = 30;
-                    studioOpsState.videoStage = 'Rapat Briefing Tim Video';
-                    studioOpsState.pendingApprovals.push({
-                        title: `Video: ${commandText.slice(0, 48)}`,
-                        manager: 'Vega',
-                        division: 'VIDEO'
-                    });
-                } else if (targetAgent.data.name === 'Atlas') {
-                    divisionsToConvene = ['CREATIVE', 'VIDEO'];
-                }
-
-                if (divisionsToConvene.length > 0) {
-                    conveneMainMeetingRoom(divisionsToConvene, commandText);
-                    addOpsLog('MEETING', `${targetAgent.data.name}, Atlas & anggota tim menuju Ruang Rapat Utama.`);
-                    if (hint) hint.innerText = `${targetAgent.data.name}, Atlas & tim bergerak ke Ruang Rapat Utama`;
-                } else {
-                    if (hint) hint.innerText = `Perintah diproses oleh ${targetAgent.data.name}`;
-                }
-
-                syncDivisionCardsUI();
-                return;
-            }
-
-            // Jika target adalah Semua Divisi
-            addOpsLog('PEGASUS (CMD)', commandText);
-
-            if (lower.includes('selesai rapat') || lower.includes('bubar rapat')) {
-                endAllMeetings();
-                if (hint) hint.innerText = 'Peserta rapat kembali ke meja';
-                return;
-            }
-
-            const isVideoFocused = lower.includes('video') || lower.includes('youtube') || lower.includes('tiktok') || lower.includes('konten');
-            const isCreativeFocused = lower.includes('desain') || lower.includes('brand') || lower.includes('ilustrasi') || lower.includes('creative') || lower.includes('poster');
-
-            if (isVideoFocused && !isCreativeFocused) {
-                studioOpsState.videoActiveTitle = commandText.slice(0, 75);
-                studioOpsState.videoProgress = 30;
-                studioOpsState.videoStage = 'Rapat Briefing Tim Video';
-                studioOpsState.pendingApprovals.push({
-                    title: `Video: ${commandText.slice(0, 48)}`,
-                    manager: 'Vega',
-                    division: 'VIDEO'
-                });
-                conveneMainMeetingRoom(['VIDEO'], commandText);
-                addOpsLog('MEETING', 'Vega, Atlas & Tim Video menuju Ruang Rapat Utama.');
-                if (hint) hint.innerText = 'Vega, Atlas & Tim Video bergerak ke Ruang Rapat Utama';
-            } else if (isCreativeFocused && !isVideoFocused) {
-                studioOpsState.creativeActiveBrief = commandText.slice(0, 75);
-                studioOpsState.creativeProgress = 30;
-                studioOpsState.creativeStage = 'Rapat Briefing Tim Creative';
-                const pill = document.getElementById('creative-status-pill');
-                if (pill) pill.innerText = 'Rapat';
-                studioOpsState.pendingApprovals.push({
-                    title: `Proyek: ${commandText.slice(0, 48)}`,
-                    manager: 'Dragon',
-                    division: 'CREATIVE'
-                });
-                conveneMainMeetingRoom(['CREATIVE'], commandText);
-                addOpsLog('MEETING', 'Dragon, Atlas & Tim Creative menuju Ruang Rapat Utama.');
-                if (hint) hint.innerText = 'Dragon, Atlas & Tim Creative bergerak ke Ruang Rapat Utama';
-            } else {
-                // Instruksi lintas seluruh studio: seluruh tim, manajer, dan direktur operasional ke Ruang Rapat Utama
-                studioOpsState.creativeActiveBrief = commandText.slice(0, 75);
-                studioOpsState.videoActiveTitle = commandText.slice(0, 75);
-                conveneMainMeetingRoom(['CREATIVE', 'VIDEO'], commandText);
-                addOpsLog('MEETING', 'Seluruh AI Manager, Atlas & anggota tim berkumpul di Ruang Rapat Utama.');
-                if (hint) hint.innerText = 'Seluruh AI Manager, Atlas & tim bergerak ke Ruang Rapat Utama';
-            }
-
-            syncDivisionCardsUI();
-            buildDirectoryUI();
-        }
-
-        function buildDirectoryUI() {
-            const listEl = document.getElementById('directory-list');
-            if (!listEl) return;
-            listEl.innerHTML = '';
-
-            const query = (document.getElementById('agent-search-input')?.value || '').toLowerCase().trim();
-
-            const allGroups = [
-                {
-                    key: 'EXEC',
-                    title: 'Executive & Manajemen (3)',
-                    items: interactiveAgents.filter(a => a.data.division !== 'SEIYA AI Creative Studio' && a.data.division !== 'SEIYA AI Video Business')
-                },
-                {
-                    key: 'CREATIVE',
-                    title: 'SEIYA AI Creative Studio (9)',
-                    items: interactiveAgents.filter(a => a.data.division === 'SEIYA AI Creative Studio')
-                },
-                {
-                    key: 'VIDEO',
-                    title: 'SEIYA AI Video Business (13)',
-                    items: interactiveAgents.filter(a => a.data.division === 'SEIYA AI Video Business')
-                }
-            ];
-
-            allGroups.forEach(g => {
-                if (currentDirFilter !== 'ALL' && currentDirFilter !== g.key) return;
-
-                const filteredItems = g.items.filter(a => {
-                    if (!query) return true;
-                    return a.data.name.toLowerCase().includes(query) ||
-                           a.data.title.toLowerCase().includes(query) ||
-                           a.data.location.toLowerCase().includes(query);
-                });
-
-                if (filteredItems.length === 0) return;
-
-                const section = document.createElement('div');
-                section.className = 'space-y-1.5';
-
-                const heading = document.createElement('div');
-                heading.className = 'text-[11px] font-bold text-cyan-300 uppercase tracking-wider px-1 pt-1';
-                heading.innerText = g.title;
-                section.appendChild(heading);
-
-                filteredItems.forEach(agent => {
-                    const btn = document.createElement('button');
-                    btn.className = 'w-full text-left px-3 py-2 rounded-xl bg-slate-800/75 hover:bg-slate-800 border border-slate-700/60 hover:border-cyan-400/50 transition flex items-center justify-between group';
-
-                    const badgeColor = agent.workState === 'WORKING'
-                        ? 'text-cyan-300 bg-cyan-950/80 border-cyan-500/30'
-                        : agent.workState === 'BREAK'
-                            ? 'text-amber-300 bg-amber-950/80 border-amber-500/30'
-                            : agent.workState === 'MEETING'
-                                ? 'text-indigo-300 bg-indigo-950/80 border-indigo-500/30'
-                                : 'text-emerald-300 bg-emerald-950/80 border-emerald-500/30';
-
-                    btn.innerHTML = `
-                        <div class="min-w-0 pr-2">
-                            <div class="flex items-center gap-1.5">
-                                <span class="font-bold text-slate-100 group-hover:text-cyan-300 transition truncate">${agent.data.name}</span>
-                                <span class="px-1.5 py-0.2 rounded text-[9px] font-bold border ${badgeColor}">${agent.workState}</span>
-                            </div>
-                            <div class="text-[10px] text-slate-400 truncate mt-0.5">${agent.data.title}</div>
-                        </div>
-                        <span class="text-[10px] text-cyan-400 opacity-0 group-hover:opacity-100 transition shrink-0">Buka →</span>
-                    `;
-                    btn.onclick = () => {
-                        focusOnAgent(agent);
-                        openAgentPanel(agent);
-                    };
-                    section.appendChild(btn);
-                });
-
-                listEl.appendChild(section);
-            });
-        }
-
-        function focusOnAgent(agent) {
-            const p = agent.root.position;
-            controls.target.set(p.x, 0.85, p.z);
-            camera.position.set(p.x + 2.4, 3.3, p.z + 2.8);
-            controls.update();
-        }
-
-        // =========================================================================
-        // LOGIKA KONEKSI API & STATUS REAL-TIME PER-AGEN
-        // =========================================================================
-        let serverApiStatus = {
-            connected: false,
-            checking: false,
-            title: 'Memeriksa Server...',
-            detail: 'Mengecek endpoint /api/gemini...'
-        };
-
-        async function checkGeminiServerConnection(deepPing = false) {
-            if (serverApiStatus.checking) return;
-            serverApiStatus.checking = true;
-
-            const testBtn = document.getElementById('btn-test-gemini-conn');
-            const mDot = document.getElementById('api-modal-dot');
-            const mTitle = document.getElementById('api-modal-state-title');
-            const mDesc = document.getElementById('api-modal-state-desc');
-            const mTime = document.getElementById('api-modal-checked-time');
-
-            if (testBtn) {
-                testBtn.disabled = true;
-                testBtn.innerText = deepPing ? 'Menguji Gemini API...' : 'Memeriksa...';
-            }
-            if (mDot) mDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
-            if (mTitle) {
-                mTitle.className = 'font-bold text-amber-300';
-                mTitle.innerText = deepPing ? 'Menguji respons Gemini API...' : 'Memeriksa server...';
-            }
-
-            try {
-                const url = deepPing ? '/api/gemini?ping=1' : '/api/gemini';
-                const res = await fetch(url, { method: 'GET' });
-                const contentType = res.headers.get('content-type') || '';
-
-                if (!contentType.includes('application/json')) {
-                    throw new Error('Endpoint /api/gemini tidak mengembalikan JSON (pastikan file api/gemini.js sudah ter-deploy di Vercel).');
-                }
-
-                const data = await res.json();
-                if (!res.ok || !data.ok) {
-                    throw new Error(data.message || `Server merespons status ${res.status}`);
-                }
-
-                serverApiStatus.connected = true;
-                serverApiStatus.title = deepPing ? 'Terhubung & Terverifikasi' : 'Server API Aktif';
-                serverApiStatus.detail = data.message || 'Endpoint /api/gemini siap digunakan.';
-                addOpsLog('API', serverApiStatus.detail);
-            } catch (err) {
-                serverApiStatus.connected = false;
-                serverApiStatus.title = 'Koneksi API Bermasalah';
-                serverApiStatus.detail = err.message;
-                addOpsLog('API ERROR', err.message);
-            } finally {
-                serverApiStatus.checking = false;
-                if (testBtn) {
-                    testBtn.disabled = false;
-                    testBtn.innerText = 'Uji Koneksi Sekarang';
-                }
-                if (mDot) {
-                    mDot.className = serverApiStatus.connected
-                        ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]'
-                        : 'w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]';
-                }
-                if (mTitle) {
-                    mTitle.className = serverApiStatus.connected ? 'font-bold text-emerald-300' : 'font-bold text-rose-400';
-                    mTitle.innerText = serverApiStatus.title;
-                }
-                if (mDesc) mDesc.innerText = serverApiStatus.detail;
-                if (mTime) mTime.innerText = new Date().toLocaleTimeString('id-ID', { hour12: false });
-
-                updateApiConnectionIndicator();
-            }
-        }
-
-        function updateApiConnectionIndicator() {
-            const dot = document.getElementById('panel-live-dot');
-            const text = document.getElementById('panel-live-text');
-            const hDot = document.getElementById('header-api-dot');
-            const hLabel = document.getElementById('header-api-label');
-            const hSub = document.getElementById('header-office-sub');
-
-            const isOk = serverApiStatus.connected;
-
-            if (dot) {
-                dot.className = isOk
-                    ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
-                    : 'w-2 h-2 rounded-full bg-rose-500';
-            }
-            if (text) {
-                text.className = isOk ? 'text-emerald-300 font-semibold' : 'text-rose-400 font-semibold';
-                text.innerText = isOk ? 'Server /api/gemini • Terhubung' : 'Server /api/gemini • Offline / Cek API';
-            }
-            if (hDot) {
-                hDot.className = isOk
-                    ? 'w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] animate-pulse shrink-0'
-                    : 'w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] shrink-0';
-            }
-            if (hLabel) hLabel.innerText = isOk ? 'Online' : 'API Offline';
-            if (hSub) hSub.innerText = isOk ? 'Office Active • Server API OK' : 'Cek /api/gemini di Vercel';
-        }
-
-        function syncSelectedAgentStatusUI() {
+        function updateSelectedAgentPanel() {
             if (!selectedAgent) return;
             const stateBadge = document.getElementById('panel-work-state');
-            const taskText = document.getElementById('panel-current-task');
-            const progText = document.getElementById('panel-task-progress-text');
-            const progBar = document.getElementById('panel-task-progress-bar');
-            const artifactEl = document.getElementById('panel-artifact-output');
+            const taskEl = document.getElementById('panel-current-task');
+            const barEl = document.getElementById('panel-task-progress-bar');
+            const txtEl = document.getElementById('panel-task-progress-text');
+            const artEl = document.getElementById('panel-artifact-output');
 
-            const stateColors = {
-                STANDBY: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
-                WORKING: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/30',
-                MEETING: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/30',
-                BREAK: 'bg-amber-500/20 text-amber-300 border-amber-400/30'
-            };
-
-            if (stateBadge) {
-                stateBadge.className = `inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${stateColors[selectedAgent.workState] || stateColors.STANDBY}`;
-                stateBadge.innerText = selectedAgent.workState;
-            }
-            if (taskText) taskText.innerText = selectedAgent.currentTask;
-            const pct = Math.round(selectedAgent.taskProgress);
-            if (progText) progText.innerText = `${pct}%`;
-            if (progBar) progBar.style.width = `${pct}%`;
-            if (artifactEl) {
-                artifactEl.innerText = selectedAgent.lastArtifact
-                    ? `Hasil Kerja Terbaru: ${selectedAgent.lastArtifact}`
-                    : 'Server /api/gemini siap — kirim instruksi di bawah agar agen mulai bekerja';
-            }
-        }
-
-        function openAgentPanel(agent) {
-            selectedAgent = agent;
-            const panel = document.getElementById('agent-panel');
-            panel.classList.remove('hidden');
-
-            const isKnownManager = ['Dragon', 'Vega', 'Atlas'].includes(agent.data.name);
-            updateCommandManagerPills(isKnownManager ? agent.data.name : '');
-
-            const cmdBadge = document.getElementById('command-target-badge');
-            if (cmdBadge) cmdBadge.innerText = agent.data.name;
-            const cmdHint = document.getElementById('command-status-hint');
-            if (cmdHint) cmdHint.innerText = `Target aktif: ${agent.data.name} (${agent.data.title})`;
-
-            const divBadge = document.getElementById('panel-division');
-            divBadge.innerText = agent.data.division;
-            divBadge.className = agent.data.isOwner
-                ? 'inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40'
-                : 'inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/30';
-
-            document.getElementById('panel-name').innerText = agent.data.name;
-            document.getElementById('panel-title').innerText = `Jabatan: ${agent.data.title}`;
-            document.getElementById('panel-location').innerText = `Lokasi: ${agent.data.location}`;
-            document.getElementById('panel-desc').innerText = agent.data.desc;
-
-            updateApiConnectionIndicator();
-            syncSelectedAgentStatusUI();
-
-            const qpContainer = document.getElementById('quick-prompts');
-            qpContainer.innerHTML = '';
-            (agent.data.quickPrompts || []).forEach(promptText => {
-                const chip = document.createElement('button');
-                chip.type = 'button';
-                chip.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-cyan-200 transition';
-                chip.innerText = promptText;
-                chip.onclick = () => sendMessageToAgent(agent, promptText);
-                qpContainer.appendChild(chip);
-            });
-
-            renderChatHistory(agent);
-        }
-
-        function renderChatHistory(agent) {
-            const container = document.getElementById('chat-messages');
-            container.innerHTML = '';
-
-            agent.chatHistory.forEach(msg => {
-                const wrapper = document.createElement('div');
-                wrapper.className = msg.sender === 'user' ? 'flex justify-end' : 'flex justify-start';
-
-                const bubble = document.createElement('div');
-                bubble.className = msg.sender === 'user'
-                    ? 'max-w-[85%] px-3 py-2 rounded-2xl rounded-br-sm bg-cyan-600 text-white leading-relaxed shadow'
-                    : 'max-w-[88%] px-3 py-2 rounded-2xl rounded-bl-sm bg-slate-800/95 border border-slate-700/80 text-slate-200 leading-relaxed shadow';
-
-                bubble.innerHTML = msg.text
-                    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')
-                    .replace(/\*(.*?)\*/g, '<em class="text-cyan-300">$1</em>')
-                    .replace(/\n/g, '<br>');
-
-                wrapper.appendChild(bubble);
-                container.appendChild(wrapper);
-            });
-
-            container.scrollTop = container.scrollHeight;
-        }
-
-        async function sendMessageToAgent(agent, userText) {
-            agent.chatHistory.push({ sender: 'user', text: userText });
-            renderChatHistory(agent);
-
-            const container = document.getElementById('chat-messages');
-            const typingDiv = document.createElement('div');
-            typingDiv.className = 'flex justify-start';
-            typingDiv.innerHTML = `<div class="px-3 py-2 rounded-2xl bg-slate-800/80 border border-slate-700 text-cyan-300 text-[11px] animate-pulse">${agent.data.name} sedang memproses pekerjaan...</div>`;
-            container.appendChild(typingDiv);
-            container.scrollTop = container.scrollHeight;
-
-            // Mulai eksekusi kerja nyata melalui endpoint /api/gemini
-            returnAgentToDesk(agent, 'WORKING', `Mengerjakan: "${userText.slice(0, 48)}${userText.length > 48 ? '...' : ''}"`);
-            agent.taskProgress = 35;
-            syncSelectedAgentStatusUI();
-            buildDirectoryUI();
-            addOpsLog(agent.data.name.toUpperCase(), `Menerima instruksi langsung: "${userText.slice(0, 50)}"`);
-
-            let reply = '';
-            try {
-                const systemPrompt = `Anda adalah ${agent.data.name}, menjabat sebagai ${agent.data.title} di ${agent.data.division} (SEIYA Studio, Owner: Pegasus). Tugas utama Anda: ${agent.data.desc}. Saat ini pengguna memberi instruksi kerja nyata kepada Anda. Kerjakan dan hasilkan output kerja yang konkret, terstruktur, profesional, dan siap pakai dalam Bahasa Indonesia sesuai bidang keahlian Anda.`;
-
-                const response = await fetch('/api/gemini', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: userText }] }],
-                        systemInstruction: { parts: [{ text: systemPrompt }] }
-                    })
-                });
-
-                const result = await response.json();
-                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || result?.text || result?.output;
-                if (text) {
-                    if (!serverApiStatus.connected) {
-                        serverApiStatus.connected = true;
-                        updateApiConnectionIndicator();
-                    }
-                    reply = text;
-                    agent.taskProgress = 100;
-                    agent.lastArtifact = text.replace(/\s+/g, ' ').slice(0, 85) + '...';
-                    agent.workState = 'STANDBY';
-                    agent.currentTask = `Selesai mengerjakan: "${userText.slice(0, 40)}" — standby`;
-                    const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-                    if (agent.data.division === 'SEIYA AI Video Business') {
-                        studioOpsState.savedVideoOutputs.unshift({
-                            title: userText.slice(0, 55),
-                            by: `${agent.data.name} (${agent.data.title})`,
-                            time: nowStr,
-                            detail: text.replace(/\s+/g, ' ').slice(0, 140) + '...'
-                        });
-                    } else if (agent.data.division === 'SEIYA AI Creative Studio') {
-                        studioOpsState.savedCreativeOutputs.unshift({
-                            title: userText.slice(0, 55),
-                            by: `${agent.data.name} (${agent.data.title})`,
-                            time: nowStr,
-                            detail: text.replace(/\s+/g, ' ').slice(0, 140) + '...'
-                        });
-                    }
-                    syncDivisionCardsUI();
-                    addOpsLog(agent.data.name.toUpperCase(), `Menyelesaikan deliverable kerja nyata.`);
-                } else {
-                    const errMsg = result?.error?.message || 'Respons API kosong atau API Key tidak valid.';
-                    reply = `Gagal mengeksekusi pekerjaan melalui API: ${errMsg}`;
-                    agent.workState = 'STANDBY';
-                    agent.currentTask = 'Standby — periksa koneksi API Key';
-                    agent.taskProgress = 0;
-                }
-            } catch (err) {
-                reply = `Terjadi kendala koneksi saat menghubungi Gemini API (${err.message}). Agen kembali ke status standby.`;
-                agent.workState = 'STANDBY';
-                agent.currentTask = 'Standby di meja kerja';
-                agent.taskProgress = 0;
-            }
-
-            typingDiv.remove();
-            agent.chatHistory.push({ sender: 'agent', text: reply });
-            syncSelectedAgentStatusUI();
-            buildDirectoryUI();
-            if (selectedAgent && selectedAgent.id === agent.id) {
-                renderChatHistory(agent);
-            }
+            if (stateBadge) stateBadge.textContent = selectedAgent.state;
+            if (taskEl) taskEl.textContent = selectedAgent.liveTask;
+            if (barEl) barEl.style.width = `${selectedAgent.taskProgress}%`;
+            if (txtEl) txtEl.textContent = `${Math.round(selectedAgent.taskProgress)}%`;
+            if (artEl) artEl.textContent = selectedAgent.latestArtifact;
         }
 
         // =========================================================================
-        // SISTEM NAVIGASI & RUTINITAS ISTIRAHAT (REST ROOM, PANTRY, TOILET)
+        // LOOP ANIMASI REAL-TIME & PERGERAKAN AGEN
         // =========================================================================
-        const FACILITY_SLOTS = {
-            restroom: [
-                { id: 'rr-sofa-1', x: -0.52, z: 2.56, rotY: Math.PI / 2, label: 'Istirahat di sofa Rest Room', occupiedBy: null },
-                { id: 'rr-sofa-2', x: -0.52, z: 3.22, rotY: Math.PI / 2, label: 'Istirahat di sofa Rest Room', occupiedBy: null },
-                { id: 'rr-sofa-3', x: -0.52, z: 3.88, rotY: Math.PI / 2, label: 'Istirahat di sofa Rest Room', occupiedBy: null },
-                { id: 'rr-sofa-4', x: -0.52, z: 4.54, rotY: Math.PI / 2, label: 'Istirahat di sofa Rest Room', occupiedBy: null },
-                { id: 'rr-chair-1', x: 0.56, z: 2.41, rotY: -Math.PI / 2, label: 'Duduk santai di lounge Rest Room', occupiedBy: null },
-                { id: 'rr-chair-2', x: 0.56, z: 3.17, rotY: -Math.PI / 2, label: 'Duduk santai di lounge Rest Room', occupiedBy: null },
-                { id: 'rr-chair-3', x: 0.56, z: 3.93, rotY: -Math.PI / 2, label: 'Duduk santai di lounge Rest Room', occupiedBy: null },
-                { id: 'rr-chair-4', x: 0.56, z: 4.69, rotY: -Math.PI / 2, label: 'Duduk santai di lounge Rest Room', occupiedBy: null },
-                { id: 'rr-water', x: -0.58, z: 1.52, rotY: Math.PI, label: 'Mengambil air minum di Rest Room', occupiedBy: null }
-            ],
-            pantry: [
-                { id: 'pt-stool-1', x: 5.40, z: -4.92, rotY: 0, label: 'Minum kopi di bar Pantry', occupiedBy: null },
-                { id: 'pt-stool-2', x: 6.10, z: -4.92, rotY: 0, label: 'Minum kopi di bar Pantry', occupiedBy: null },
-                { id: 'pt-stool-3', x: 5.75, z: -3.55, rotY: Math.PI, label: 'Istirahat minum teh di Pantry', occupiedBy: null },
-                { id: 'pt-coffee', x: 7.55, z: -3.65, rotY: Math.PI / 2, label: 'Menyeduh kopi di mesin espresso Pantry', occupiedBy: null },
-                { id: 'pt-fridge', x: 7.45, z: -2.95, rotY: Math.PI / 2, label: 'Mengambil minuman dingin di kulkas Pantry', occupiedBy: null }
-            ],
-            toilet: [
-                { id: 'tl-vanity-1', x: 4.92, z: -6.92, rotY: -Math.PI / 2, label: 'Mencuci tangan di wastafel Toilet', occupiedBy: null },
-                { id: 'tl-vanity-2', x: 4.92, z: -7.78, rotY: -Math.PI / 2, label: 'Mencuci tangan di wastafel Toilet', occupiedBy: null },
-                { id: 'tl-cubicle-1', x: 6.85, z: -6.65, rotY: Math.PI, label: 'Ke Toilet', occupiedBy: null },
-                { id: 'tl-cubicle-2', x: 7.90, z: -6.65, rotY: Math.PI, label: 'Ke Toilet', occupiedBy: null }
-            ]
-        };
+        let lastFrameTime = performance.now();
+        let kpiTickAccum = 0;
 
-        let breakCycleTimer = 0;
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const rawDt = Math.min((now - lastFrameTime) / 1000, 0.1);
+            lastFrameTime = now;
+            const dt = rawDt * simSpeed;
+            const elapsed = now * 0.001;
 
-        function releaseAllFacilitySlots(agent) {
-            Object.values(FACILITY_SLOTS).forEach(group => {
-                group.forEach(slot => {
-                    if (slot.occupiedBy === agent.id) {
-                        slot.occupiedBy = null;
-                    }
-                });
-            });
-            agent.activeFacilitySlot = null;
-            agent.breakRemainingSec = 0;
-        }
-
-        function computeCollisionSafeWaypoints(startPos, destPos) {
-            const pts = [];
-            const pushUnique = (x, z) => {
-                const v = new THREE.Vector3(x, 0, z);
-                if (pts.length === 0 || pts[pts.length - 1].distanceTo(v) > 0.12) {
-                    pts.push(v);
-                }
-            };
-
-            const getZone = (p) => {
-                if (p.x < -2.8 && p.z > 0.2) return 'CREATIVE';
-                if (p.x > 2.8 && p.z > 0.2) return 'VIDEO';
-                if (p.x >= -1.4 && p.x <= 1.4 && p.z >= 0.6 && p.z <= 6.4) return 'RESTROOM';
-                if (p.x >= -1.4 && p.x <= 1.4 && p.z >= -2.5 && p.z <= 0.6) return 'MANAGER';
-                if (p.x >= -4.0 && p.x <= 4.0 && p.z <= -4.1) return 'MEETING';
-                if (p.x > 4.0 && p.z >= -5.5 && p.z <= -2.5) return 'PANTRY';
-                if (p.x > 4.0 && p.z < -5.5) return 'TOILET';
-                if (p.x >= -2.8 && p.x <= 2.8 && p.z > 6.4) return 'LOBBY';
-                if (p.x < -4.0 && p.z < -2.5) return 'EXECUTIVE';
-                return 'CORRIDOR';
-            };
-
-            const zStart = getZone(startPos);
-            const zDest = getZone(destPos);
-
-            if (zStart === zDest) {
-                pushUnique(destPos.x, destPos.z);
-                return pts;
-            }
-
-            // 1. Keluar dari ruangan asal menuju koridor bebas hambatan
-            if (zStart === 'CREATIVE') {
-                const laneX = startPos.x < -5.4 ? -6.15 : -4.65;
-                pushUnique(laneX, startPos.z);
-                pushUnique(laneX, 6.0);
-                pushUnique(-2.8, 6.0);
-                pushUnique(-2.1, 6.0);
-            } else if (zStart === 'VIDEO') {
-                if (startPos.z < 0.2) {
-                    pushUnique(6.5, startPos.z);
-                    pushUnique(6.5, 1.0);
-                }
-                const laneX = startPos.x > 5.4 ? 6.15 : 4.65;
-                pushUnique(laneX, Math.max(1.0, startPos.z));
-                pushUnique(laneX, 6.0);
-                pushUnique(2.8, 6.0);
-                pushUnique(2.1, 6.0);
-            } else if (zStart === 'RESTROOM') {
-                pushUnique(0, 5.5);
-                pushUnique(0, 6.4);
-                pushUnique(0, 6.85);
-            } else if (zStart === 'MANAGER') {
-                const sideX = destPos.x > 0 ? 1.4 : -1.4;
-                const corridorX = destPos.x > 0 ? 2.1 : -2.1;
-                pushUnique(0.85, -1.3);
-                pushUnique(sideX, -1.3);
-                pushUnique(corridorX, -1.3);
-            } else if (zStart === 'EXECUTIVE') {
-                pushUnique(-4.8, -3.3);
-                pushUnique(-4.0, -3.3);
-                pushUnique(-2.1, -3.3);
-            } else if (zStart === 'MEETING') {
-                pushUnique(0, -4.1);
-                pushUnique(0, -3.3);
-            } else if (zStart === 'TOILET') {
-                pushUnique(4.7, -6.2);
-                pushUnique(4.7, -5.5);
-                pushUnique(4.7, -4.25);
-                pushUnique(4.0, -3.3);
-                pushUnique(2.1, -3.3);
-            } else if (zStart === 'PANTRY') {
-                pushUnique(4.7, -4.25);
-                pushUnique(4.0, -3.3);
-                pushUnique(2.1, -3.3);
-            } else if (zStart === 'LOBBY') {
-                pushUnique(0, 6.85);
-            }
-
-            // 2. Navigasi di sepanjang koridor utama (X = -2.1 atau X = +2.1)
-            const lastPt = pts.length > 0 ? pts[pts.length - 1] : startPos;
-            const needNorth = ['MEETING', 'PANTRY', 'TOILET', 'MANAGER', 'EXECUTIVE'].includes(zDest);
-            const needSouth = ['CREATIVE', 'VIDEO', 'RESTROOM', 'LOBBY'].includes(zDest);
-
-            if (needNorth) {
-                const spineX = lastPt.x >= 0 ? 2.1 : -2.1;
-                pushUnique(spineX, lastPt.z);
-                pushUnique(spineX, -3.3);
-                if (zDest === 'PANTRY' || zDest === 'TOILET') {
-                    pushUnique(2.1, -3.3);
-                } else if (zDest === 'EXECUTIVE') {
-                    pushUnique(-2.1, -3.3);
-                }
-            } else if (needSouth) {
-                if (lastPt.z < 5.0) {
-                    const spineX = zDest === 'VIDEO' ? 2.1 : -2.1;
-                    pushUnique(spineX, lastPt.z);
-                    pushUnique(spineX, 6.0);
-                }
-            }
-
-            // 3. Masuk melalui pintu ruangan tujuan tanpa menabrak furnitur
-            if (zDest === 'RESTROOM') {
-                pushUnique(0, 6.85);
-                pushUnique(0, 6.4);
-                pushUnique(0, 5.55);
-                if (destPos.z < 2.2) {
-                    pushUnique(0.32, 5.55);
-                    pushUnique(0.32, 1.85);
-                }
-            } else if (zDest === 'PANTRY') {
-                pushUnique(4.0, -3.3);
-                pushUnique(4.85, -3.55);
-                if (destPos.z < -4.5) {
-                    pushUnique(4.85, -4.92);
-                }
-            } else if (zDest === 'TOILET') {
-                pushUnique(4.0, -3.3);
-                pushUnique(4.85, -4.25);
-                pushUnique(4.7, -5.5);
-                pushUnique(4.7, -6.15);
-            } else if (zDest === 'MEETING') {
-                pushUnique(0, -3.3);
-                pushUnique(0, -4.1);
-                pushUnique(0, -4.95);
-                const sideZ = destPos.z < -7.25 ? -9.15 : -5.35;
-                pushUnique(0, sideZ);
-                pushUnique(destPos.x, sideZ);
-            } else if (zDest === 'CREATIVE') {
-                pushUnique(-2.1, 6.0);
-                pushUnique(-2.8, 6.0);
-                const laneX = destPos.x < -5.4 ? -6.15 : -4.65;
-                pushUnique(laneX, 6.0);
-                pushUnique(laneX, destPos.z);
-            } else if (zDest === 'VIDEO') {
-                pushUnique(2.1, 6.0);
-                pushUnique(2.8, 6.0);
-                const laneX = destPos.x > 5.4 ? 6.15 : 4.65;
-                pushUnique(laneX, 6.0);
-                if (destPos.z < 0.2) {
-                    pushUnique(6.5, 1.0);
-                    pushUnique(6.5, destPos.z);
-                } else {
-                    pushUnique(laneX, destPos.z);
-                }
-            } else if (zDest === 'MANAGER') {
-                const sideX = lastPt.x >= 0 ? 1.4 : -1.4;
-                pushUnique(sideX, -1.3);
-            } else if (zDest === 'EXECUTIVE') {
-                pushUnique(-4.0, -3.3);
-                pushUnique(-4.8, -3.3);
-            }
-
-            pushUnique(destPos.x, destPos.z);
-            return pts;
-        }
-
-        function sendAgentToLocation(agent, targetVec, finalRotY) {
-            agent.waypoints = computeCollisionSafeWaypoints(agent.currentPos, targetVec);
-            agent.targetPos.copy(targetVec);
-            agent.targetRotY = finalRotY;
-            agent.isMoving = true;
-        }
-
-        function returnAgentToDesk(agent, nextState = 'STANDBY', nextTask = 'Standby di meja kerja — menunggu penugasan') {
-            releaseAllFacilitySlots(agent);
-            agent.workState = nextState;
-            agent.currentTask = nextTask;
-            sendAgentToLocation(agent, agent.homePos, agent.homeRotY);
-            if (selectedAgent && selectedAgent.id === agent.id) {
-                syncSelectedAgentStatusUI();
-            }
-        }
-
-        function dispatchRandomAgentToBreak() {
-            const breakCount = interactiveAgents.filter(a => a.workState === 'BREAK').length;
-            if (breakCount >= 4) return;
-
-            const eligible = interactiveAgents.filter(a =>
-                a.workState === 'STANDBY' &&
-                !a.isMoving &&
-                !a.data.isOwner &&
-                a.data.name !== 'Poseidon'
-            );
-            if (eligible.length === 0) return;
-
-            const agent = eligible[Math.floor(Math.random() * eligible.length)];
-            const categories = ['restroom', 'pantry', 'toilet'];
-            const chosenCat = categories[Math.floor(Math.random() * categories.length)];
-            const freeSlots = FACILITY_SLOTS[chosenCat].filter(s => !s.occupiedBy);
-            if (freeSlots.length === 0) return;
-
-            const slot = freeSlots[Math.floor(Math.random() * freeSlots.length)];
-            slot.occupiedBy = agent.id;
-            agent.activeFacilitySlot = slot;
-            agent.workState = 'BREAK';
-            agent.currentTask = slot.label;
-            agent.breakRemainingSec = 10 + Math.random() * 8;
-
-            sendAgentToLocation(agent, new THREE.Vector3(slot.x, 0, slot.z), slot.rotY);
-            addOpsLog(agent.data.name.toUpperCase(), `${slot.label}.`);
-            buildDirectoryUI();
-        }
-
-        function updateAgentPositions(dt) {
-            const moveSpeed = 1.95 * simSpeed;
             let workingCount = 0;
             let breakCount = 0;
 
             interactiveAgents.forEach(agent => {
-                if (agent.workState === 'WORKING') workingCount++;
-                if (agent.workState === 'BREAK') breakCount++;
+                agent.stateTimer -= dt;
 
-                if (agent.isMoving) {
-                    const nextWp = agent.waypoints[0] || agent.targetPos;
-                    const dx = nextWp.x - agent.currentPos.x;
-                    const dz = nextWp.z - agent.currentPos.z;
-                    const dist = Math.hypot(dx, dz);
-
-                    if (dist < 0.05) {
-                        agent.currentPos.copy(nextWp);
-                        if (agent.waypoints.length > 1) {
-                            agent.waypoints.shift();
+                // Siklus kerja & istirahat santai di Rest Room / Pantry
+                if (agent.stateTimer <= 0 && !agent.roleData.isOwner) {
+                    if (agent.state === 'WORKING') {
+                        if (Math.random() < 0.14) {
+                            agent.state = 'BREAK';
+                            agent.stateTimer = 14 + Math.random() * 10;
+                            const breakSpots = [
+                                [-0.55, 2.6], [-0.55, 4.4], [0.55, 2.8], [0.55, 4.2], [5.75, -4.25]
+                            ];
+                            const spot = breakSpots[Math.floor(Math.random() * breakSpots.length)];
+                            agent.targetPos.set(spot[0], 0, spot[1]);
+                            agent.liveTask = 'Istirahat sejenak di Rest Room / Pantry';
                         } else {
-                            agent.waypoints = [];
-                            agent.isMoving = false;
-                            agent.root.rotation.y = agent.targetRotY;
-                            agent.walkPhase = 0;
+                            agent.stateTimer = 12 + Math.random() * 15;
                         }
                     } else {
-                        const step = Math.min(dist, moveSpeed * dt);
-                        agent.currentPos.x += (dx / dist) * step;
-                        agent.currentPos.z += (dz / dist) * step;
-                        agent.root.rotation.y = Math.atan2(dx, dz);
-                        agent.walkPhase += dt * 11 * simSpeed;
-                    }
-
-                    agent.root.position.x = agent.currentPos.x;
-                    agent.root.position.z = agent.currentPos.z;
-                    agent.worldPos.set(agent.currentPos.x, 0.8, agent.currentPos.z);
-
-                    if (agent.legs && agent.legs.length === 2) {
-                        agent.legs[0].rotation.x = Math.sin(agent.walkPhase) * 0.48;
-                        agent.legs[1].rotation.x = -Math.sin(agent.walkPhase) * 0.48;
-                    }
-                    if (agent.leftArm) {
-                        agent.leftArm.rotation.x = -0.35 - Math.sin(agent.walkPhase) * 0.35;
-                    }
-                } else {
-                    if (agent.legs && agent.legs.length === 2) {
-                        agent.legs[0].rotation.x = 0;
-                        agent.legs[1].rotation.x = 0;
-                    }
-                    if (agent.leftArm) {
-                        agent.leftArm.rotation.x = -0.35;
-                    }
-
-                    if (agent.workState === 'BREAK') {
-                        agent.breakRemainingSec -= dt * simSpeed;
-                        if (agent.breakRemainingSec <= 0) {
-                            returnAgentToDesk(agent, 'STANDBY', 'Kembali dari istirahat — standby di meja kerja');
-                            buildDirectoryUI();
-                        }
+                        agent.state = 'WORKING';
+                        agent.stateTimer = 18 + Math.random() * 20;
+                        agent.targetPos.copy(agent.homePos);
+                        agent.liveTask = agent.roleData.role;
                     }
                 }
+
+                // Pergerakan halus menuju targetPos
+                const pos = agent.group.position;
+                const dist = pos.distanceTo(agent.targetPos);
+                if (dist > 0.04) {
+                    const dir = new THREE.Vector3().subVectors(agent.targetPos, pos).normalize();
+                    pos.addScaledVector(dir, Math.min(dist, dt * 1.45));
+                    agent.group.rotation.y = Math.atan2(dir.x, dir.z);
+                } else {
+                    if (agent.state === 'WORKING') {
+                        agent.group.rotation.y = agent.homeRotY;
+                    }
+                }
+
+                // Animasi mengetik / gestur halus
+                const swing = Math.sin(elapsed * 6.5 + agent.phase) * 0.09;
+                agent.leftArm.rotation.x = -0.58 + swing;
+                agent.rightArm.rotation.x = -0.58 - swing;
+                agent.headGroup.rotation.y = Math.sin(elapsed * 1.4 + agent.phase) * 0.12;
+
+                if (agent.state === 'BREAK') breakCount++;
+                else workingCount++;
             });
 
-            // Update KPI Header Bar
-            const kpiW = document.getElementById('kpi-working-count');
-            const kpiB = document.getElementById('kpi-break-count');
-            if (kpiW) kpiW.innerText = workingCount;
-            if (kpiB) kpiB.innerText = breakCount;
+            // Pembaruan progres divisi & KPI berkala
+            kpiTickAccum += dt;
+            if (kpiTickAccum >= 1.2) {
+                kpiTickAccum = 0;
 
-            breakCycleTimer += dt * simSpeed;
-            if (breakCycleTimer >= 6.5) {
-                breakCycleTimer = 0;
-                dispatchRandomAgentToBreak();
+                const kpiWorkEl = document.getElementById('kpi-working-count');
+                const kpiBreakEl = document.getElementById('kpi-break-count');
+                if (kpiWorkEl) kpiWorkEl.textContent = workingCount;
+                if (kpiBreakEl) kpiBreakEl.textContent = breakCount;
+
+                studioOpsState.creativeProgress += 2;
+                if (studioOpsState.creativeProgress >= 100) {
+                    studioOpsState.creativeProgress = 12;
+                    studioOpsState.creativeProjectsDone += 1;
+                    saveProductionArtifact(
+                        'SEIYA AI Creative Studio',
+                        studioOpsState.creativeActiveBrief,
+                        'Produksi aset & pemeriksaan QC oleh Virgo selesai otomatis pada siklus studio.'
+                    );
+                    addOpsLog(`Virgo (QC) meloloskan hasil karya "${studioOpsState.creativeActiveBrief}".`, 'success');
+                }
+
+                studioOpsState.videoProgress += 2;
+                if (studioOpsState.videoProgress >= 100) {
+                    studioOpsState.videoProgress = 10;
+                    if (studioOpsState.pendingApprovals.length < 4) {
+                        const vidNum = studioOpsState.videosPublishedToday + studioOpsState.pendingApprovals.length + 1;
+                        studioOpsState.pendingApprovals.push({
+                            id: 'apr-' + Date.now(),
+                            division: 'SEIYA AI Video Business',
+                            manager: 'Vega',
+                            title: `Video #${vidNum}: Strategi Otomasi AI Studio Harian`
+                        });
+                        renderOwnerApprovalQueue();
+                        addOpsLog(`Vega mengajukan Video #${vidNum} untuk persetujuan Owner (Pegasus).`, 'warn');
+                    }
+                }
+
+                updateDivisionWidgets();
+                updateSelectedAgentPanel();
             }
+
+            controls.update();
+            renderer.render(scene, camera);
         }
 
         function onWindowResize() {
@@ -5452,47 +5175,9 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         }
 
-        // Loop Animasi Utama
-        const clock = new THREE.Clock();
-        function animate() {
-            requestAnimationFrame(animate);
-            const dt = Math.min(clock.getDelta(), 0.1);
-            const elapsed = clock.getElapsedTime();
-
-            updateAgentPositions(dt);
-
-            hologramMeshes.forEach((holo, idx) => {
-                holo.position.y = 0.06 + Math.sin(elapsed * 2.6 + idx * 0.7) * 0.008;
-                holo.material.opacity = 0.32 + Math.sin(elapsed * 3.2 + idx) * 0.10;
-            });
-
-            interactiveAgents.forEach((agent, idx) => {
-                if (agent.isMoving) {
-                    agent.root.position.y = Math.abs(Math.sin(agent.walkPhase)) * 0.035;
-                    agent.headGroup.rotation.y = Math.sin(agent.walkPhase * 0.5) * 0.05;
-                } else {
-                    agent.root.position.y = 0;
-                    agent.headGroup.rotation.y = Math.sin(elapsed * 1.1 + idx * 1.3) * 0.07;
-                    agent.headGroup.rotation.z = Math.cos(elapsed * 0.9 + idx * 0.8) * 0.025;
-                }
-
-                const isSelected = selectedAgent && selectedAgent.id === agent.id;
-                const isHovered = hoveredAgent && hoveredAgent.id === agent.id;
-                if (isSelected || isHovered) {
-                    agent.ringMesh.scale.setScalar(1.22 + Math.sin(elapsed * 5) * 0.08);
-                } else {
-                    agent.ringMesh.scale.setScalar(1.0);
-                }
-            });
-
-            controls.update();
-            renderer.render(scene, camera);
-        }
-
-        window.onload = function () {
-            init();
-            animate();
-        };
+        // Jalankan Aplikasi
+        init();
+        animate(performance.now());
     </script>
 </body>
 </html>

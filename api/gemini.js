@@ -15,8 +15,68 @@ const PREFERRED_MODELS = [
   "gemini-1.5-flash"
 ];
 
+const CREATIVE_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    analysis: {
+      type: "STRING",
+      description:
+        "Analisis singkat gaya visual, warna, komposisi, struktur, dan nuansa dari referensi yang diberikan."
+    },
+    conceptOrStoryboard: {
+      type: "STRING",
+      description:
+        "Konsep desain lengkap, salinan/copywriting, atau storyboard adegan demi adegan sesuai divisi."
+    },
+    shouldGenerateVisual: {
+      type: "BOOLEAN",
+      description:
+        "Bernilai true jika perintah meminta pembuatan visual, desain, poster, gambar, atau video."
+    },
+    visualType: {
+      type: "STRING",
+      enum: ["image", "video", "none"],
+      description: "Jenis aset visual yang perlu dibuat."
+    },
+    visualPrompt: {
+      type: "STRING",
+      description:
+        "Prompt bahasa Inggris yang sangat detail untuk menghasilkan gambar/video serupa dengan referensi."
+    }
+  },
+  required: [
+    "analysis",
+    "conceptOrStoryboard",
+    "shouldGenerateVisual",
+    "visualType",
+    "visualPrompt"
+  ]
+};
+
 function normalizeModelName(name = "") {
-  return name.replace(/^models\//, "").trim();
+  return String(name).replace(/^models\//, "").trim();
+}
+
+function sanitizeContents(contents) {
+  return contents.map((item) => ({
+    role: item.role || "user",
+    parts: (item.parts || [])
+      .map((part) => {
+        if (typeof part?.text === "string") {
+          return { text: part.text };
+        }
+        if (part?.inlineData?.data && part?.inlineData?.mimeType) {
+          return {
+            inlineData: {
+              mimeType: String(part.inlineData.mimeType),
+              data: String(part.inlineData.data)
+            }
+          };
+        }
+        return null;
+      })
+      .filter(Boolean)
+  }));
 }
 
 async function detectAvailableModel(apiKey, forceRefresh = false) {
@@ -25,8 +85,9 @@ async function detectAvailableModel(apiKey, forceRefresh = false) {
     return cachedModel;
   }
 
-  // Jika user menaruh GEMINI_MODEL di env, pakai dulu sebagai prioritas pertama
-  const envModel = process.env.GEMINI_MODEL ? normalizeModelName(process.env.GEMINI_MODEL) : null;
+  const envModel = process.env.GEMINI_MODEL
+    ? normalizeModelName(process.env.GEMINI_MODEL)
+    : null;
   const candidateOrder = envModel
     ? [envModel, ...PREFERRED_MODELS.filter((m) => m !== envModel)]
     : PREFERRED_MODELS;
@@ -40,7 +101,9 @@ async function detectAvailableModel(apiKey, forceRefresh = false) {
 
   if (!listRes.ok) {
     const errData = await listRes.json().catch(() => ({}));
-    throw new Error(errData?.error?.message || "Gagal mengambil daftar model dari Gemini API.");
+    throw new Error(
+      errData?.error?.message || "Gagal mengambil daftar model dari Gemini API."
+    );
   }
 
   const listData = await listRes.json();
@@ -53,10 +116,11 @@ async function detectAvailableModel(apiKey, forceRefresh = false) {
     .map((m) => normalizeModelName(m.name));
 
   if (availableModels.length === 0) {
-    throw new Error("Tidak ada model Gemini yang mendukung generateContent untuk API key ini.");
+    throw new Error(
+      "Tidak ada model Gemini yang mendukung generateContent untuk API key ini."
+    );
   }
 
-  // Pilih model sesuai urutan prioritas yang benar-benar ada di daftar akun
   for (const preferred of candidateOrder) {
     if (availableModels.includes(preferred)) {
       cachedModel = preferred;
@@ -65,8 +129,8 @@ async function detectAvailableModel(apiKey, forceRefresh = false) {
     }
   }
 
-  // Jika tidak ada yang cocok di daftar prioritas, ambil model flash pertama yang tersedia
-  const fallbackFlash = availableModels.find((m) => m.includes("flash")) || availableModels[0];
+  const fallbackFlash =
+    availableModels.find((m) => m.includes("flash")) || availableModels[0];
   cachedModel = fallbackFlash;
   cachedAt = now;
   return fallbackFlash;
@@ -91,7 +155,6 @@ async function callGeminiWithAutoFallback(apiKey, bodyPayload, forceRefresh = fa
 
   let { res, data } = await sendToModel(activeModel);
 
-  // Jika model terpilih gagal karena tidak tersedia / deprecated / tidak didukung, deteksi ulang sekali
   const errMessage = data?.error?.message || "";
   const shouldRedetect =
     !res.ok &&
@@ -105,6 +168,50 @@ async function callGeminiWithAutoFallback(apiKey, bodyPayload, forceRefresh = fa
   }
 
   return { res, data, model: activeModel };
+}
+
+async function generateImageFromPrompt(apiKey, prompt) {
+  const imageModel = normalizeModelName(
+    process.env.GEMINI_IMAGE_MODEL || "imagen-3.0-generate-002"
+  );
+  const imgEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${imageModel}:predict`;
+
+  const res = await fetch(imgEndpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey
+    },
+    body: JSON.stringify({
+      instances: [{ prompt }],
+      parameters: {
+        sampleCount: 1,
+        aspectRatio: "16:9"
+      }
+    })
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return {
+      ok: false,
+      error:
+        err?.error?.message ||
+        `Generator gambar (${imageModel}) belum aktif pada API key ini.`
+    };
+  }
+
+  const data = await res.json();
+  const base64Img = data?.predictions?.[0]?.bytesBase64Encoded;
+  if (!base64Img) {
+    return { ok: false, error: "Tidak ada data gambar yang dikembalikan." };
+  }
+
+  return {
+    ok: true,
+    mimeType: "image/png",
+    dataUrl: `data:image/png;base64,${base64Img}`
+  };
 }
 
 export default async function handler(req, res) {
@@ -121,10 +228,17 @@ export default async function handler(req, res) {
     }
 
     try {
-      const detectedModel = await detectAvailableModel(apiKey, req.query?.refresh === "1");
+      const detectedModel = await detectAvailableModel(
+        apiKey,
+        req.query?.refresh === "1"
+      );
 
       if (req.query?.ping === "1") {
-        const { res: testRes, data: testData, model: usedModel } = await callGeminiWithAutoFallback(
+        const {
+          res: testRes,
+          data: testData,
+          model: usedModel
+        } = await callGeminiWithAutoFallback(
           apiKey,
           {
             contents: [{ parts: [{ text: "Balas hanya dengan kata: OK" }] }],
@@ -165,9 +279,11 @@ export default async function handler(req, res) {
     }
   }
 
-  // 2. Eksekusi chat / instruksi AI Agen (POST /api/gemini)
+  // 2. Eksekusi perintah + referensi + generate visual (POST /api/gemini)
   if (req.method !== "POST") {
-    return res.status(405).json({ error: { message: "Method not allowed. Use GET or POST." } });
+    return res
+      .status(405)
+      .json({ error: { message: "Method not allowed. Use GET or POST." } });
   }
 
   if (!apiKey) {
@@ -177,19 +293,43 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { contents, systemInstruction } = req.body || {};
+    const { contents, systemInstruction, generateAsset = true } = req.body || {};
     if (!Array.isArray(contents) || contents.length === 0) {
       return res.status(400).json({
         error: { message: "Field 'contents' wajib diisi." }
       });
     }
 
+    const cleanedContents = sanitizeContents(contents);
+    const hasParts = cleanedContents.some(
+      (item) => Array.isArray(item.parts) && item.parts.length > 0
+    );
+    if (!hasParts) {
+      return res.status(400).json({
+        error: { message: "Konten perintah atau file referensi tidak boleh kosong." }
+      });
+    }
+
     const payload = {
-      contents,
-      ...(systemInstruction ? { systemInstruction } : {})
+      contents: cleanedContents,
+      systemInstruction: systemInstruction || {
+        parts: [
+          {
+            text: "Kamu adalah AI Creative & Production Director. Analisis setiap gambar atau file referensi yang diunggah user, buat konsep desain atau storyboard yang matang, dan susun visualPrompt berbahasa Inggris yang presisi untuk membuat hasil visual yang serupa."
+          }
+        ]
+      },
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: CREATIVE_RESPONSE_SCHEMA
+      }
     };
 
-    const { res: apiRes, data } = await callGeminiWithAutoFallback(apiKey, payload, false);
+    const { res: apiRes, data, model } = await callGeminiWithAutoFallback(
+      apiKey,
+      payload,
+      false
+    );
 
     if (!apiRes.ok) {
       return res.status(apiRes.status).json({
@@ -199,10 +339,26 @@ export default async function handler(req, res) {
       });
     }
 
-    return res.status(200).json(data);
-  } catch (err) {
-    return res.status(500).json({
-      error: { message: err?.message || "Terjadi kesalahan pada server /api/gemini." }
-    });
-  }
-}
+    const rawJsonText =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join("") || "{}";
+
+    let parsedPlan;
+    try {
+      parsedPlan = JSON.parse(rawJsonText);
+    } catch {
+      parsedPlan = {
+        analysis: "",
+        conceptOrStoryboard: rawJsonText,
+        shouldGenerateVisual: false,
+        visualType: "none",
+        visualPrompt: ""
+      };
+    }
+
+    let generatedAsset = null;
+    if (generateAsset && parsedPlan.shouldGenerateVisual && parsedPlan.visualPrompt) {
+      if (parsedPlan.visualType === "image") {
+        generatedAsset = await generateImageFromPrompt(apiKey, parsedPlan.visualPrompt);
+      } else if (parsedPlan

@@ -121,17 +121,7 @@
 
         <!-- Sisi Kanan: Logo Save Produksi + Jam Digital + Status Online + Profil Owner (Pegasus) -->
         <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
-            <!-- Tombol Logo Save Hasil Produksi Creative & Video Business -->
-            <div class="relative">
-                <button id="header-save-btn" onclick="toggleProductionSaveModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-950/80 hover:bg-sky-800/80 border border-sky-400/35 text-sky-200 hover:text-white shadow-[0_0_12px_rgba(14,165,233,0.25)] transition" title="Hasil Produksi Creative & Video Business">
-                    <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-8H7v8M7 3v5h8"/>
-                    </svg>
-                    <span class="hidden lg:inline text-[10px] font-bold text-sky-100">Hasil Produksi</span>
-                    <span id="header-save-badge" class="px-1.5 py-0.2 rounded-full bg-amber-500/20 border border-amber-400/40 text-[9.5px] font-extrabold text-amber-300">0</span>
-                </button>
-            </div>
+
 
             <!-- Jam & Tanggal Real-Time -->
             <div class="hidden sm:flex items-center gap-2 pr-2.5 border-r border-sky-400/20">
@@ -208,89 +198,6 @@
             </div>
         </div>
     </header>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL ARSIP HASIL PRODUKSI CREATIVE & VIDEO BUSINESS (LOGO SAVE)      -->
-    <!-- ===================================================================== -->
-    <div id="production-save-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-4xl rounded-2xl bg-[#071836] border border-sky-400/40 shadow-2xl p-5 space-y-4 max-h-[88vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-sky-400/20 pb-3 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-8H7v8M7 3v5h8"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="text-sm sm:text-base font-bold text-white">Hasil Produksi Creative &amp; Video Business</h3>
-                        <p class="text-[11px] text-sky-300/80">Production Output nyata, preview karya, status QC, persetujuan Owner &amp; panel unduh pilihan proyek</p>
-                    </div>
-                </div>
-                <button onclick="toggleProductionSaveModal(false)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs">✕</button>
-            </div>
-
-            <!-- PANEL UNDUH PILIHAN PROYEK & FORMAT -->
-            <div class="p-3 rounded-xl bg-slate-950/85 border border-amber-400/35 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0 text-xs">
-                <div class="flex-1 min-w-0 space-y-1">
-                    <label for="project-download-select" class="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                        <span>📥 Panel Unduh Hasil Produksi (Pilihan Proyek)</span>
-                    </label>
-                    <select id="project-download-select" onchange="onSelectProjectForDownload()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-sky-400/30 text-[11px] text-white focus:outline-none focus:border-amber-400">
-                        <option value="ALL">-- Pilih Proyek untuk Diunduh (atau Semua Laporan Proyek) --</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0 sm:pt-4">
-                    <button type="button" onclick="previewSelectedProjectItem()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-sky-400/30 text-sky-200 font-semibold text-[11px] transition">
-                        👁️ Preview
-                    </button>
-                    <button type="button" onclick="downloadSelectedProjectFile()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-[11px] shadow transition">
-                        ⬇️ Unduh Proyek Terpilih
-                    </button>
-                </div>
-            </div>
-
-            <!-- KOTAK PREVIEW KARYA TERPILIH (GAMBAR / VIDEO / AUDIO / DOKUMEN) -->
-            <div id="production-preview-stage" class="hidden p-3 rounded-xl bg-slate-900/95 border border-sky-400/40 space-y-2 shrink-0 text-xs">
-                <div class="flex items-center justify-between">
-                    <span id="preview-stage-title" class="font-bold text-cyan-300 text-[11px]">Preview Hasil Produksi</span>
-                    <button type="button" onclick="closeProductionPreviewStage()" class="text-[10px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">Tutup Preview ✕</button>
-                </div>
-                <div id="preview-stage-body" class="max-h-48 overflow-y-auto rounded-lg bg-slate-950/90 p-2.5 border border-slate-800 text-[11px] text-slate-200"></div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 overflow-y-auto pr-1 flex-1 text-xs">
-                <!-- Kolom Hasil Creative Studio -->
-                <div class="p-3 rounded-xl bg-sky-950/50 border border-sky-400/25 space-y-2 flex flex-col">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-sky-300">SEIYA AI Creative Studio</span>
-                        <span id="modal-creative-total" class="px-2 py-0.5 rounded bg-sky-900 text-sky-200 text-[10px] font-bold">0 Hasil</span>
-                    </div>
-                    <div id="saved-creative-outputs" class="space-y-2 flex-1 overflow-y-auto max-h-64">
-                        <div class="text-[11px] text-slate-400 italic py-4 text-center">Belum ada hasil produksi Creative yang tersimpan.</div>
-                    </div>
-                </div>
-
-                <!-- Kolom Hasil Video Business -->
-                <div class="p-3 rounded-xl bg-indigo-950/45 border border-indigo-400/25 space-y-2 flex flex-col">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-indigo-300">SEIYA AI Video Business</span>
-                        <span id="modal-video-total" class="px-2 py-0.5 rounded bg-indigo-900 text-indigo-200 text-[10px] font-bold">0 Hasil</span>
-                    </div>
-                    <div id="saved-video-outputs" class="space-y-2 flex-1 overflow-y-auto max-h-64">
-                        <div class="text-[11px] text-slate-400 italic py-4 text-center">Belum ada hasil produksi Video Business yang tersimpan.</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sky-400/20 text-[11px] text-slate-400 shrink-0">
-                <span>Setiap karya terverifikasi QC &amp; video terbit wajib ACC Owner (Pegasus)</span>
-                <button onclick="downloadAllProductionOutputs()" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold transition shadow">
-                    Unduh Semua Laporan (.txt)
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- ===================================================================== -->
     <!-- MODAL STATUS KONEKSI SERVER GEMINI API                                -->
@@ -430,6 +337,13 @@
                 <span>Dokumen &amp; Library</span>
             </button>
 
+            <button id="nav-item-storage" onclick="selectSidebarMenu('storage')" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-slate-200 hover:bg-sky-900/45 hover:text-white transition">
+                <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5h18M5.25 4.5h13.5A2.25 2.25 0 0121 6.75v10.5a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 17.25V6.75A2.25 2.25 0 015.25 4.5zM8 12h8m-8 3h5"/>
+                </svg>
+                <span>Penyimpanan</span>
+            </button>
+
             <button id="nav-item-settings" onclick="selectSidebarMenu('settings')" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-slate-200 hover:bg-sky-900/45 hover:text-white transition">
                 <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                     <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 000 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 00-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" clip-rule="evenodd"/>
@@ -545,7 +459,45 @@
                 </div>
             </div>
 
-            <!-- VIEW 5: PENGATURAN -->
+            <!-- VIEW 5: PENYIMPANAN HASIL PRODUKSI -->
+            <div id="sidebar-view-storage" class="hidden space-y-2">
+                <div class="p-2 rounded-xl bg-sky-950/60 border border-sky-400/25 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="text-[10.5px] font-bold text-sky-300">Penyimpanan Produksi</div>
+                        <span id="storage-count" class="text-[9px] text-slate-400">0 file</span>
+                    </div>
+                    <p class="text-[9.5px] text-slate-300 leading-relaxed">Kelola hasil teks dari Creative Studio, Video Business, dan percakapan agen. Isi file dapat diedit dan diunduh sebagai .txt.</p>
+                    <select id="storage-filter" onchange="renderStorageList()" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-sky-400/25 text-[10px] text-white">
+                        <option value="ALL">Semua Produksi</option>
+                        <option value="CREATIVE">Creative Studio</option>
+                        <option value="VIDEO">Video Business</option>
+                        <option value="CHAT">Chat &amp; Brief Agen</option>
+                        <option value="UPLOAD">File TXT Impor</option>
+                    </select>
+                    <div class="flex gap-1.5">
+                        <button onclick="createStorageNote()" class="flex-1 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[9.5px] font-semibold">+ File Baru</button>
+                        <button onclick="document.getElementById('storage-import-input').click()" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-400/25 text-sky-200 text-[9.5px] font-semibold">Impor .txt</button>
+                        <input id="storage-import-input" type="file" accept=".txt,text/plain" multiple class="hidden" onchange="importStorageTextFiles(event)">
+                    </div>
+                </div>
+                <div id="storage-file-list" class="space-y-1.5"></div>
+                <div id="storage-editor" class="hidden p-2 rounded-xl bg-slate-950/85 border border-cyan-400/30 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div id="storage-editor-title" class="text-[10px] font-bold text-cyan-300 truncate">Edit Isi File</div>
+                        <button onclick="closeStorageEditor()" class="text-slate-400 hover:text-white text-xs">✕</button>
+                    </div>
+                    <input id="storage-edit-name" type="text" placeholder="Nama file" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-white">
+                    <textarea id="storage-edit-content" rows="9" placeholder="Isi file produksi..." class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-white resize-y select-text"></textarea>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button onclick="saveStorageEditor()" class="py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[9.5px] font-bold">Simpan Perubahan</button>
+                        <button onclick="downloadStorageEditor()" class="py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[9.5px] font-bold">Download .txt</button>
+                    </div>
+                    <button onclick="deleteStorageEditorFile()" class="w-full py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/30 text-rose-200 text-[9.5px]">Hapus File</button>
+                </div>
+            </div>
+
+            <!-- VIEW 6: PENGATURAN -->
+
             <div id="sidebar-view-settings" class="hidden space-y-2">
                 <div class="p-2 rounded-xl bg-sky-950/60 border border-sky-400/25 space-y-1.5">
                     <div class="text-[10.5px] font-bold text-sky-300">Koneksi Gemini API</div>
@@ -676,16 +628,6 @@
         </form>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- BOTTOM FLOATING HINT BAR                                              -->
-    <!-- ===================================================================== -->
-    <div class="fixed bottom-3 left-[260px] z-10 pointer-events-none hidden xl:flex items-center gap-2.5 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-700/70 backdrop-blur-md text-[10px] text-slate-300 shadow-lg">
-        <span>🖱️ <strong>Putar</strong>: Klik Kiri</span>
-        <span class="text-slate-600">•</span>
-        <span><strong>Geser</strong>: Klik Kanan</span>
-        <span class="text-slate-600">•</span>
-        <span class="text-cyan-300 font-medium">Klik Agen untuk Chat</span>
-    </div>
 
     <script>
         /**
@@ -708,6 +650,48 @@
         // =========================================================================
         // STATE OPERASIONAL DASHBOARD SEIYA STUDIO
         // =========================================================================
+        const STORAGE_KEY = 'seiyaStudioProductionFiles_v1';
+        let storageFiles = loadStorageFiles();
+        let activeStorageFileId = null;
+
+        function loadStorageFiles() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                return Array.isArray(saved) ? saved : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function persistStorageFiles() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(storageFiles));
+                return true;
+            } catch (err) {
+                alert('Penyimpanan browser penuh atau tidak tersedia. Unduh file penting sebagai .txt.');
+                return false;
+            }
+        }
+
+        function addStorageFile(category, title, content, sourceLabel = 'Hasil produksi') {
+            const cleanTitle = String(title || 'Hasil Produksi').trim().slice(0, 120) || 'Hasil Produksi';
+            const cleanContent = String(content || '').trim();
+            if (!cleanContent) return null;
+            const item = {
+                id: `seiya_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                category,
+                title: cleanTitle,
+                content: cleanContent,
+                source: sourceLabel,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+            storageFiles.unshift(item);
+            persistStorageFiles();
+            renderStorageList();
+            return item;
+        }
+
         const studioOpsState = {
             creativeProjectsDone: 0,
             creativeActiveBrief: 'Kampanye Identitas Visual & Motion SEIYA Studio Q4',
@@ -720,8 +704,6 @@
             videoStage: 'Editing & Desain Thumbnail',
             projectedRevenueIdr: 0,
             pendingApprovals: [],
-            savedCreativeOutputs: [],
-            savedVideoOutputs: [],
             uploadedCommandFiles: []
         };
 
@@ -3930,7 +3912,341 @@
             return 'CORRIDOR';
         }
 
+        // =========================================================================
+        // NAVIGASI A* — AGEN BERJALAN TANPA MENEMBUS DINDING & FURNITUR
+        // (dipanggil dari computeOfficeRoute; rute lama tetap jadi cadangan)
+        // =========================================================================
+        const NAV = { res: 0.05, x0: -9, z0: -11, nx: 360, nz: 440, hard: null, wide: null };
+
+        // Segmen dinding, jendela & partisi kaca [x1, z1, x2, z2] (sama dengan buildArchitecture)
+        const NAV_WALL_SEGMENTS = [
+            [-4, -10.5, 4, -10.5],
+            [-4, -10.5, -4, -8.5],
+            [4, -10.5, 4, -8.5],
+            [-8.5, -8.5, -4, -8.5],
+            [4, -8.5, 8.5, -8.5],
+            [-8.5, -8.5, -8.5, -7.2],
+            [-8.5, -7.2, -8.5, -4.4],
+            [-8.5, -4.4, -8.5, 0.8],
+            [-8.5, 0.8, -8.5, 6.2],
+            [-8.5, 6.2, -8.5, 10.5],
+            [8.5, -8.5, 8.5, -0.4],
+            [8.5, -0.4, 8.5, 6.4],
+            [8.5, 6.4, 8.5, 10.5],
+            [-8.5, 10.5, -7.5, 10.5],
+            [-7.5, 10.5, -5.1, 10.5],
+            [-5.1, 10.5, -4.3, 10.5],
+            [-4.3, 10.5, -1.4, 10.5],
+            [-1.4, 10.5, -1.1, 10.5],
+            [1.1, 10.5, 1.4, 10.5],
+            [1.4, 10.5, 4.3, 10.5],
+            [4.3, 10.5, 5.1, 10.5],
+            [5.1, 10.5, 7.5, 10.5],
+            [7.5, 10.5, 8.5, 10.5],
+            [-4, -8.5, -4, -3.8],
+            [-8.5, -2.5, -4, -2.5],
+            [-4, -2.8, -4, -2.5],
+            [4, -8.5, 4, -3.8],
+            [4, -5.5, 4.1, -5.5],
+            [5.3, -5.5, 8.5, -5.5],
+            [4, -2.5, 8.5, -2.5],
+            [4, -2.8, 4, -2.5],
+            [-8.5, -2.5, -2.8, -2.5],
+            [-2.8, -2.5, -2.8, 0.2],
+            [-5.2, 0.2, -2.8, 0.2],
+            [-5.2, -1.3, -5.2, 0.2],
+            [2.8, -2.5, 8.5, -2.5],
+            [2.8, -2.5, 2.8, 0.2],
+            [2.8, 0.2, 5.2, 0.2],
+            [5.2, -1.3, 5.2, 0.2],
+            [-1.4, -2.5, 1.4, -2.5],
+            [-1.4, 0.6, 1.4, 0.6],
+            [-1.4, -2.5, -1.4, -1.9],
+            [-1.4, -0.7, -1.4, 0.6],
+            [1.4, -2.5, 1.4, -1.9],
+            [1.4, -0.7, 1.4, 0.6],
+            [-4, -4.1, -1.1, -4.1],
+            [1.1, -4.1, 4, -4.1],
+            [-2.8, 0.2, -2.8, 5.4],
+            [-2.8, 6.6, -2.8, 10.5],
+            [2.8, 0.2, 2.8, 5.4],
+            [2.8, 6.6, 2.8, 10.5],
+            [-1.4, 0.6, -1.4, 6.4],
+            [1.4, 0.6, 1.4, 6.4],
+            [-1.4, 6.4, -0.6, 6.4],
+            [0.6, 6.4, 1.4, 6.4],
+            [-1.3, 7.3, 1.3, 7.3],
+            [-8.5, 7.4, -4.7, 7.4],
+            [-4.7, 7.4, -4.7, 8.2],
+            [-4.7, 9.4, -4.7, 10.5],
+            [4.7, 7.4, 8.5, 7.4],
+            [4.7, 7.4, 4.7, 8.2],
+            [4.7, 9.4, 4.7, 10.5]
+        ];
+
+        // Furnitur penghalang [xMin, zMin, xMax, zMax] (kursi tidak dihitung karena agen duduk di sana)
+        const NAV_FURNITURE_RECTS = [
+            // Creative Studio
+            [-8.40, 0.35, -7.68, 7.30], [-3.62, 0.35, -2.90, 5.35], [-5.50, 0.30, -3.65, 1.02],
+            [-7.275, 7.925, -6.325, 9.775], [-7.70, 9.95, -6.10, 10.35], [-7.70, -2.39, -5.80, -1.97],
+            [-3.55, 9.65, -3.05, 10.15], [-5.40, 9.80, -4.90, 10.30], [-4.30, -0.345, -3.20, 0.105],
+            // Video Business Studio
+            [7.68, -0.35, 8.40, 7.30], [2.90, 0.35, 3.62, 5.35], [4.96, 0.35, 5.68, 4.35],
+            [5.60, -2.40, 8.20, -1.68], [6.325, 7.925, 7.275, 9.775], [6.10, 9.95, 7.70, 10.35],
+            [3.05, 9.65, 3.55, 10.15], [4.90, 9.80, 5.40, 10.30], [3.32, -2.16, 3.90, -0.74],
+            [3.20, -0.345, 4.30, 0.105],
+            // Lobby
+            [-0.84, 8.50, 0.84, 9.15], [-1.67, 7.36, -1.25, 7.92], [1.25, 7.36, 1.67, 7.92],
+            // Rest Room
+            [-1.25, 2.13, -0.51, 4.97], [-0.36, 2.25, 0.36, 4.85],
+            [0.58, 2.11, 1.18, 2.71], [0.58, 2.87, 1.18, 3.47], [0.58, 3.63, 1.18, 4.23], [0.58, 4.39, 1.18, 4.99],
+            [-1.18, 0.87, 0.02, 1.23], [0.84, 0.72, 1.24, 1.12], [-1.24, 5.75, -0.84, 6.15],
+            // Room Meeting
+            [-1.925, -7.99, 2.225, -6.51], [3.46, -8.85, 3.82, -5.65], [-3.86, -9.30, -3.38, -7.50],
+            [-3.63, -5.93, -3.07, -5.37], [-3.63, -5.03, -3.07, -4.47], [-3.01, -5.46, -2.49, -4.94],
+            [3.15, -10.25, 3.75, -9.65], [3.15, -4.85, 3.75, -4.25], [-3.85, -10.25, -3.25, -9.65],
+            // Pantry
+            [7.80, -5.25, 8.40, -2.65], [6.175, -3.17, 7.725, -2.59], [7.65, -3.25, 8.39, -2.59], [5.025, -4.53, 6.475, -3.97],
+            // Toilet
+            [4.12, -8.175, 4.64, -6.525], [6.30, -8.40, 8.42, -7.06], [6.28, -5.92, 8.12, -5.55],
+            // Room Manager
+            [-0.775, -1.625, 0.775, -0.875], [-0.65, 0.17, 0.65, 0.51]
+        ];
+
+        // Ruangan khusus: hanya penghuninya yang boleh masuk (Room Manager / Direktur Operasional)
+        const NAV_RESTRICTED_ROOMS = [[-1.4, -2.5, 1.4, 0.6]];
+
+        function navInRestrictedRoom(x, z) {
+            return NAV_RESTRICTED_ROOMS.some(([x1, z1, x2, z2]) => x >= x1 && x <= x2 && z >= z1 && z <= z2);
+        }
+
+        function navMarkRect(grid, x1, z1, x2, z2, margin) {
+            const r = NAV.res;
+            const ix1 = Math.max(0, Math.floor((x1 - margin - NAV.x0) / r));
+            const ix2 = Math.min(NAV.nx - 1, Math.ceil((x2 + margin - NAV.x0) / r));
+            const iz1 = Math.max(0, Math.floor((z1 - margin - NAV.z0) / r));
+            const iz2 = Math.min(NAV.nz - 1, Math.ceil((z2 + margin - NAV.z0) / r));
+            for (let iz = iz1; iz <= iz2; iz++) {
+                const cz = NAV.z0 + (iz + 0.5) * r;
+                if (cz < z1 - margin || cz > z2 + margin) continue;
+                for (let ix = ix1; ix <= ix2; ix++) {
+                    const cx = NAV.x0 + (ix + 0.5) * r;
+                    if (cx < x1 - margin || cx > x2 + margin) continue;
+                    grid[iz * NAV.nx + ix] = 1;
+                }
+            }
+        }
+
+        function navBuildGrids() {
+            if (NAV.sets) return;
+            const n = NAV.nx * NAV.nz;
+            NAV.hard = new Uint8Array(n);
+            NAV.wide = new Uint8Array(n);
+            const T = 0.1; // setengah tebal dinding
+            NAV_WALL_SEGMENTS.forEach(([ax, az, bx, bz]) => {
+                const horizontal = Math.abs(az - bz) < 1e-6;
+                const x1 = horizontal ? Math.min(ax, bx) : ax - T;
+                const x2 = horizontal ? Math.max(ax, bx) : ax + T;
+                const z1 = horizontal ? az - T : Math.min(az, bz);
+                const z2 = horizontal ? az + T : Math.max(az, bz);
+                navMarkRect(NAV.hard, x1, z1, x2, z2, 0.12);
+                navMarkRect(NAV.wide, x1, z1, x2, z2, 0.20);
+            });
+            NAV_FURNITURE_RECTS.forEach(([x1, z1, x2, z2]) => {
+                navMarkRect(NAV.hard, x1, z1, x2, z2, 0.03);
+                navMarkRect(NAV.wide, x1, z1, x2, z2, 0.14);
+            });
+            // Batas luar bangunan: agen tidak keluar gedung
+            for (let iz = 0; iz < NAV.nz; iz++) {
+                const cz = NAV.z0 + (iz + 0.5) * NAV.res;
+                for (let ix = 0; ix < NAV.nx; ix++) {
+                    const cx = NAV.x0 + (ix + 0.5) * NAV.res;
+                    if (cx < -8.35 || cx > 8.35 || cz < -10.35 || cz > 10.3) {
+                        NAV.hard[iz * NAV.nx + ix] = 1;
+                        NAV.wide[iz * NAV.nx + ix] = 1;
+                    }
+                }
+            }
+            // Dua set grid: 'open' (untuk penghuni ruangan khusus) dan 'restricted' (ruangan khusus ditutup, agen lain hanya lewat koridor)
+            const restricted = { hard: NAV.hard.slice(), wide: NAV.wide.slice() };
+            NAV_RESTRICTED_ROOMS.forEach(([x1, z1, x2, z2]) => {
+                navMarkRect(restricted.hard, x1, z1, x2, z2, 0);
+                navMarkRect(restricted.wide, x1, z1, x2, z2, 0);
+            });
+            NAV.sets = { open: { hard: NAV.hard, wide: NAV.wide }, restricted };
+        }
+
+        function navCellOf(x, z) {
+            return {
+                ix: Math.min(NAV.nx - 1, Math.max(0, Math.floor((x - NAV.x0) / NAV.res))),
+                iz: Math.min(NAV.nz - 1, Math.max(0, Math.floor((z - NAV.z0) / NAV.res)))
+            };
+        }
+
+        function navCenterOf(ix, iz) {
+            return { x: NAV.x0 + (ix + 0.5) * NAV.res, z: NAV.z0 + (iz + 0.5) * NAV.res };
+        }
+
+        // Cari sel bebas terdekat jika titik awal/tujuan berada di dalam area terblokir
+        function navSnap(x, z) {
+            const c = navCellOf(x, z);
+            if (!NAV.hard[c.iz * NAV.nx + c.ix]) return { ix: c.ix, iz: c.iz, moved: false };
+            let best = null, bestD = Infinity;
+            for (let ring = 1; ring <= 60; ring++) {
+                for (let dz = -ring; dz <= ring; dz++) {
+                    for (let dx = -ring; dx <= ring; dx++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) !== ring) continue;
+                        const ix = c.ix + dx, iz = c.iz + dz;
+                        if (ix < 0 || iz < 0 || ix >= NAV.nx || iz >= NAV.nz) continue;
+                        if (NAV.hard[iz * NAV.nx + ix]) continue;
+                        const d = dx * dx + dz * dz;
+                        if (d < bestD) { bestD = d; best = { ix, iz, moved: true }; }
+                    }
+                }
+                if (best && ring > Math.sqrt(bestD) + 1) break;
+            }
+            return best;
+        }
+
+        function navAStar(sx, sz, gx, gz) {
+            const nx = NAV.nx, n = NAV.nx * NAV.nz;
+            const g = new Float32Array(n).fill(Infinity);
+            const parent = new Int32Array(n).fill(-1);
+            const closed = new Uint8Array(n);
+            const heapNode = [];
+            const heapKey = [];
+
+            function push(node, key) {
+                let i = heapNode.length;
+                heapNode.push(node); heapKey.push(key);
+                while (i > 0) {
+                    const p = (i - 1) >> 1;
+                    if (heapKey[p] <= heapKey[i]) break;
+                    [heapNode[p], heapNode[i]] = [heapNode[i], heapNode[p]];
+                    [heapKey[p], heapKey[i]] = [heapKey[i], heapKey[p]];
+                    i = p;
+                }
+            }
+            function pop() {
+                const top = heapNode[0];
+                const lastNode = heapNode.pop(), lastKey = heapKey.pop();
+                if (heapNode.length > 0) {
+                    heapNode[0] = lastNode; heapKey[0] = lastKey;
+                    let i = 0;
+                    for (;;) {
+                        const l = i * 2 + 1, r = l + 1;
+                        let m = i;
+                        if (l < heapNode.length && heapKey[l] < heapKey[m]) m = l;
+                        if (r < heapNode.length && heapKey[r] < heapKey[m]) m = r;
+                        if (m === i) break;
+                        [heapNode[m], heapNode[i]] = [heapNode[i], heapNode[m]];
+                        [heapKey[m], heapKey[i]] = [heapKey[i], heapKey[m]];
+                        i = m;
+                    }
+                }
+                return top;
+            }
+            function heur(ix, iz) {
+                const dx = Math.abs(ix - gx), dz = Math.abs(iz - gz);
+                return (Math.max(dx, dz) + 0.4142 * Math.min(dx, dz));
+            }
+
+            const start = sz * nx + sx;
+            const goal = gz * nx + gx;
+            g[start] = 0;
+            push(start, heur(sx, sz));
+            const dirs = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]];
+
+            while (heapNode.length > 0) {
+                const cur = pop();
+                if (closed[cur]) continue;
+                closed[cur] = 1;
+                if (cur === goal) {
+                    const path = [];
+                    for (let c = goal; c !== -1; c = parent[c]) path.push(c);
+                    return path.reverse();
+                }
+                const cx = cur % nx, cz = (cur - cx) / nx;
+                for (const [dx, dz, w] of dirs) {
+                    const ix = cx + dx, iz = cz + dz;
+                    if (ix < 0 || iz < 0 || ix >= nx || iz >= NAV.nz) continue;
+                    const ni = iz * nx + ix;
+                    if (closed[ni] || NAV.hard[ni]) continue;
+                    // cegah memotong sudut penghalang saat bergerak diagonal
+                    if (dx !== 0 && dz !== 0 && (NAV.hard[cz * nx + ix] || NAV.hard[iz * nx + cx])) continue;
+                    // sel dekat penghalang (zona lebar) diberi biaya lebih agar agen menjauhi furnitur & dinding
+                    const cost = w * (NAV.wide[ni] ? 7 : 1);
+                    const ng = g[cur] + cost;
+                    if (ng < g[ni]) {
+                        g[ni] = ng;
+                        parent[ni] = cur;
+                        push(ni, ng + heur(ix, iz));
+                    }
+                }
+            }
+            return null;
+        }
+
+        function navLineClear(grid, x1, z1, x2, z2) {
+            const dist = Math.hypot(x2 - x1, z2 - z1);
+            const steps = Math.max(1, Math.ceil(dist / 0.04));
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const c = navCellOf(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t);
+                if (grid[c.iz * NAV.nx + c.ix]) return false;
+            }
+            return true;
+        }
+
+        function navSmoothPath(cells) {
+            const pts = cells.map(ci => {
+                const ix = ci % NAV.nx;
+                return navCenterOf(ix, (ci - ix) / NAV.nx);
+            });
+            const out = [pts[0]];
+            let i = 0;
+            const last = pts.length - 1;
+            while (i < last) {
+                let j = last;
+                while (j > i + 1 && !navLineClear(NAV.wide, pts[i].x, pts[i].z, pts[j].x, pts[j].z)) j--;
+                if (j === i + 1) {
+                    j = last;
+                    while (j > i + 1 && !navLineClear(NAV.hard, pts[i].x, pts[i].z, pts[j].x, pts[j].z)) j--;
+                }
+                out.push(pts[j]);
+                i = j;
+            }
+            return out;
+        }
+
+        // Mengembalikan daftar waypoint {x, z} yang tidak menembus dinding/furnitur, atau null jika gagal
+        function findNavPath(fromX, fromZ, toX, toZ) {
+            try {
+                navBuildGrids();
+                const useOpen = navInRestrictedRoom(fromX, fromZ) || navInRestrictedRoom(toX, toZ);
+                const gridSet = useOpen ? NAV.sets.open : NAV.sets.restricted;
+                NAV.hard = gridSet.hard;
+                NAV.wide = gridSet.wide;
+                const s = navSnap(fromX, fromZ);
+                const t = navSnap(toX, toZ);
+                if (!s || !t) return null;
+                const cells = navAStar(s.ix, s.iz, t.ix, t.iz);
+                if (!cells) return null;
+                const pts = navSmoothPath(cells);
+                const route = pts.map(p => ({ x: p.x, z: p.z }));
+                if (!s.moved && route.length > 1) route.shift();
+                route.push({ x: toX, z: toZ });
+                return route;
+            } catch (err) {
+                return null;
+            }
+        }
+
         function computeOfficeRoute(fromX, fromZ, toX, toZ, targetZone) {
+            // Rute A*: menghindari dinding & furnitur. Jika gagal, pakai rute waypoint lama di bawah.
+            const navRoute = findNavPath(fromX, fromZ, toX, toZ);
+            if (navRoute) return navRoute;
+
             const startZone = getAgentZone(fromX, fromZ);
             const pts = [];
 
@@ -4056,7 +4372,7 @@
             if (stateChanged || textChanged) {
                 const meta = WORK_STATE_META[newState] || WORK_STATE_META.STANDBY;
                 if (agentObj.ringMat) agentObj.ringMat.color.setHex(meta.threeHex);
-                if (agentObj.tagSprite && agentObj.tagSprite.material) {
+                if (agentObj.tagSprite && agentObj.tagSprite.visible && agentObj.tagSprite.material) {
                     if (agentObj.tagSprite.material.map) agentObj.tagSprite.material.map.dispose();
                     agentObj.tagSprite.material.map = createAgentTagSprite(agentObj.data, newState);
                     agentObj.tagSprite.material.needsUpdate = true;
@@ -4189,6 +4505,7 @@
             const tagSprite = new THREE.Sprite(tagMat);
             tagSprite.scale.set(1.38, 0.46, 1);
             tagSprite.position.set(0, 1.56, 0);
+            tagSprite.visible = false; // label pop-up di atas karakter disembunyikan
             agentGroup.add(tagSprite);
 
             parentGroup.add(agentGroup);
@@ -4456,15 +4773,7 @@
             }
         }
 
-        function toggleProductionSaveModal(forceShow) {
-            const modal = document.getElementById('production-save-modal');
-            if (!modal) return;
-            const willShow = typeof forceShow === 'boolean' ? forceShow : modal.classList.contains('hidden');
-            modal.classList.toggle('hidden', !willShow);
-            if (willShow) {
-                renderSavedProductionModal();
-            }
-        }
+
 
         // =========================================================================
         // UPLOAD FILE DI KOLOM CHAT PERINTAH KANAN BAWAH
@@ -4525,385 +4834,6 @@
             renderCommandUploadPreviewBar();
         }
 
-        function formatProductionDateNow() {
-            return new Date().toLocaleDateString('id-ID', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric'
-            }) + ' ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        }
-
-        function buildSvgPosterPreviewDataUrl(title, agentName, divisionLabel, formatLabel) {
-            const safeTitle = String(title || 'SEIYA Production Output').replace(/[<>&"]/g, '').slice(0, 38);
-            const safeAgent = String(agentName || 'AI Agent').replace(/[<>&"]/g, '');
-            const isVideo = divisionLabel.includes('Video');
-            const bg1 = isVideo ? '#1e1b4b' : '#082f49';
-            const bg2 = isVideo ? '#312e81' : '#0f172a';
-            const accent = isVideo ? '#818cf8' : '#38bdf8';
-
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
-                <defs>
-                    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="${bg1}"/>
-                        <stop offset="100%" stop-color="${bg2}"/>
-                    </linearGradient>
-                </defs>
-                <rect width="640" height="360" fill="url(#g)"/>
-                <rect x="18" y="18" width="604" height="324" rx="16" fill="none" stroke="${accent}" stroke-width="3"/>
-                <text x="40" y="64" fill="${accent}" font-family="Arial, sans-serif" font-size="16" font-weight="bold">SEIYA STUDIO • PRODUCTION OUTPUT (${formatLabel})</text>
-                <text x="40" y="135" fill="#ffffff" font-family="Arial, sans-serif" font-size="26" font-weight="bold">${safeTitle}</text>
-                <text x="40" y="182" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="16">Agent Pembuat: ${safeAgent}</text>
-                <text x="40" y="214" fill="#34d399" font-family="Arial, sans-serif" font-size="15" font-weight="bold">STATUS: QUALITY APPROVED &amp; VERIFIED</text>
-                <rect x="40" y="255" width="180" height="44" rx="10" fill="${accent}"/>
-                <text x="130" y="282" text-anchor="middle" fill="#090e1a" font-family="Arial, sans-serif" font-size="15" font-weight="bold">${isVideo ? '▶ VIDEO PREVIEW' : '🖼️ VISUAL PREVIEW'}</text>
-            </svg>`;
-            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-        }
-
-        function recordProductionOutput(division, title, agentName, statusText, extraMeta = {}) {
-            const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            const dateStr = formatProductionDateNow();
-            const isCreative = division === 'CREATIVE';
-            const cleanSlug = String(title || 'project')
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, '_')
-                .replace(/^_|_$/g, '')
-                .slice(0, 26) || 'seiya_output';
-
-            const defaultFormat = extraMeta.format || (isCreative ? 'PNG' : 'MP4');
-            const defaultFileName = extraMeta.fileName || `${cleanSlug}_final.${defaultFormat.toLowerCase()}`;
-            const itemId = `${division}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-
-            const entry = {
-                id: itemId,
-                division: isCreative ? 'SEIYA AI Creative Studio' : 'SEIYA AI Video Business',
-                title,
-                agent: agentName,
-                workType: extraMeta.workType || (isCreative ? 'Karya Desain & Aset Digital' : 'Konten Video Bisnis Multi-Platform'),
-                format: defaultFormat,
-                fileName: defaultFileName,
-                sourceFileName: extraMeta.sourceFileName || `${cleanSlug}_source.${isCreative ? 'svg' : 'json'}`,
-                platform: extraMeta.platform || (isCreative ? 'Internal Brief / Brand Asset' : 'YouTube, TikTok, Instagram Reels, Facebook'),
-                niche: extraMeta.niche || 'AI Workflow & Digital Business',
-                videoTitle: extraMeta.videoTitle || title,
-                description: extraMeta.description || `Hasil produksi resmi oleh ${agentName} pada ${dateStr}. Telah melalui pemeriksaan kualitas internal.`,
-                hashtags: extraMeta.hashtags || '#SEIYAStudio #AICreative #AIVideoBusiness #DigitalProduction',
-                qcStatus: extraMeta.qcStatus || 'QUALITY APPROVED (Virgo)',
-                ownerApproval: extraMeta.ownerApproval || (isCreative ? 'APPROVED' : statusText),
-                publishStatus: extraMeta.publishStatus || (isCreative ? 'READY TO DELIVER' : statusText),
-                performanceData: extraMeta.performanceData || (isCreative ? 'Aset siap digunakan & diunduh' : 'Menunggu data tayang pasca publikasi'),
-                previewDataUrl: extraMeta.previewDataUrl || buildSvgPosterPreviewDataUrl(title, agentName, isCreative ? 'Creative' : 'Video', defaultFormat),
-                mediaUrl: extraMeta.mediaUrl || null,
-                mediaMime: extraMeta.mediaMime || '',
-                textContent: extraMeta.textContent || '',
-                status: statusText,
-                time: timeStr,
-                dateFull: dateStr
-            };
-
-            if (isCreative) {
-                studioOpsState.savedCreativeOutputs.unshift(entry);
-                if (studioOpsState.savedCreativeOutputs.length > 30) studioOpsState.savedCreativeOutputs.pop();
-            } else {
-                studioOpsState.savedVideoOutputs.unshift(entry);
-                if (studioOpsState.savedVideoOutputs.length > 30) studioOpsState.savedVideoOutputs.pop();
-            }
-            updateSaveHeaderBadge();
-            if (!document.getElementById('production-save-modal').classList.contains('hidden')) {
-                renderSavedProductionModal();
-            }
-            return entry;
-        }
-
-        function updateSaveHeaderBadge() {
-            const total = studioOpsState.savedCreativeOutputs.length + studioOpsState.savedVideoOutputs.length;
-            const badge = document.getElementById('header-save-badge');
-            if (badge) badge.textContent = String(total);
-        }
-
-        function getAllSavedProductionItems() {
-            return [
-                ...studioOpsState.savedCreativeOutputs,
-                ...studioOpsState.savedVideoOutputs
-            ];
-        }
-
-        function populateProjectDownloadSelector() {
-            const selectEl = document.getElementById('project-download-select');
-            if (!selectEl) return;
-
-            const currentVal = selectEl.value;
-            const allItems = getAllSavedProductionItems();
-
-            selectEl.innerHTML = `<option value="ALL">📦 Semua Proyek Tersimpan (${allItems.length} File Output)</option>`;
-            allItems.forEach((item, index) => {
-                const divShort = item.division.includes('Creative') ? 'Creative' : 'Video';
-                const opt = document.createElement('option');
-                opt.value = item.id;
-                opt.textContent = `${index + 1}. [${divShort}] ${item.title} — (${item.fileName} | ${item.format})`;
-                selectEl.appendChild(opt);
-            });
-
-            if (Array.from(selectEl.options).some(o => o.value === currentVal)) {
-                selectEl.value = currentVal;
-            }
-        }
-
-        function onSelectProjectForDownload() {
-            const selectEl = document.getElementById('project-download-select');
-            if (!selectEl) return;
-            if (selectEl.value !== 'ALL') {
-                previewProjectById(selectEl.value);
-            } else {
-                closeProductionPreviewStage();
-            }
-        }
-
-        function previewSelectedProjectItem() {
-            const selectEl = document.getElementById('project-download-select');
-            if (!selectEl) return;
-            if (selectEl.value === 'ALL') {
-                const allItems = getAllSavedProductionItems();
-                if (allItems.length > 0) {
-                    selectEl.value = allItems[0].id;
-                    previewProjectById(allItems[0].id);
-                }
-                return;
-            }
-            previewProjectById(selectEl.value);
-        }
-
-        function closeProductionPreviewStage() {
-            const stage = document.getElementById('production-preview-stage');
-            if (stage) stage.classList.add('hidden');
-        }
-
-        function previewProjectById(itemId) {
-            const item = getAllSavedProductionItems().find(x => x.id === itemId);
-            const stage = document.getElementById('production-preview-stage');
-            const titleEl = document.getElementById('preview-stage-title');
-            const bodyEl = document.getElementById('preview-stage-body');
-            if (!item || !stage || !titleEl || !bodyEl) return;
-
-            const selectEl = document.getElementById('project-download-select');
-            if (selectEl) selectEl.value = item.id;
-
-            stage.classList.remove('hidden');
-            titleEl.textContent = `Preview Karya: ${item.title} (${item.fileName})`;
-
-            let mediaHtml = '';
-            if (item.mediaUrl && item.mediaMime.startsWith('video/')) {
-                mediaHtml = `<video src="${item.mediaUrl}" controls class="w-full max-h-36 rounded-lg bg-black mb-2"></video>`;
-            } else if (item.mediaUrl && item.mediaMime.startsWith('audio/')) {
-                mediaHtml = `<audio src="${item.mediaUrl}" controls class="w-full mb-2"></audio>`;
-            } else {
-                mediaHtml = `<img src="${item.previewDataUrl}" alt="${escapeHtml(item.title)}" class="w-full max-h-36 object-contain rounded-lg border border-slate-700 bg-slate-900 mb-2">`;
-            }
-
-            bodyEl.innerHTML = `
-                ${mediaHtml}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10.5px]">
-                    <div><span class="text-slate-400">PROJECT:</span> <strong class="text-white">${escapeHtml(item.title)}</strong></div>
-                    <div><span class="text-slate-400">AGENT PEMBUAT:</span> <strong class="text-cyan-300">${escapeHtml(item.agent)}</strong></div>
-                    <div><span class="text-slate-400">JENIS KARYA:</span> <span class="text-slate-200">${escapeHtml(item.workType)}</span></div>
-                    <div><span class="text-slate-400">FORMAT &amp; FILE:</span> <span class="text-amber-300 font-mono">${escapeHtml(item.format)} • ${escapeHtml(item.fileName)}</span></div>
-                    <div><span class="text-slate-400">TANGGAL PRODUKSI:</span> <span class="text-slate-200">${escapeHtml(item.dateFull)}</span></div>
-                    <div><span class="text-slate-400">QUALITY CONTROL:</span> <span class="text-emerald-300 font-semibold">${escapeHtml(item.qcStatus)}</span></div>
-                    ${item.division.includes('Video') ? `
-                        <div><span class="text-slate-400">PLATFORM &amp; NICHE:</span> <span class="text-indigo-200">${escapeHtml(item.platform)} (${escapeHtml(item.niche)})</span></div>
-                        <div><span class="text-slate-400">PERSETUJUAN OWNER:</span> <span class="text-amber-300 font-semibold">${escapeHtml(item.ownerApproval)}</span></div>
-                        <div class="sm:col-span-2"><span class="text-slate-400">DESKRIPSI &amp; HASHTAG:</span> <span class="text-slate-300">${escapeHtml(item.description)} ${escapeHtml(item.hashtags)}</span></div>
-                    ` : `
-                        <div class="sm:col-span-2"><span class="text-slate-400">FILE SUMBER:</span> <span class="text-slate-300 font-mono">${escapeHtml(item.sourceFileName)}</span></div>
-                    `}
-                </div>
-                ${item.textContent ? `<pre class="mt-2 p-2 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-200 whitespace-pre-wrap font-sans">${escapeHtml(item.textContent)}</pre>` : ''}
-            `;
-        }
-
-        function downloadSingleProductionItem(itemId) {
-            const item = getAllSavedProductionItems().find(x => x.id === itemId);
-            if (!item) return;
-
-            if (item.mediaUrl) {
-                const a = document.createElement('a');
-                a.href = item.mediaUrl;
-                a.download = item.fileName;
-                a.click();
-                appendOpsLog('SAVE', `File karya "${item.fileName}" berhasil diunduh.`);
-                return;
-            }
-
-            if (item.format === 'PNG' || item.format === 'JPEG' || item.format === 'JPG') {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = 1280;
-                    canvas.height = 720;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const mime = item.format === 'PNG' ? 'image/png' : 'image/jpeg';
-                    canvas.toBlob((blob) => {
-                        if (!blob) return;
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = item.fileName;
-                        a.click();
-                        URL.revokeObjectURL(url);
-                    }, mime, 0.94);
-                };
-                img.src = item.previewDataUrl;
-                appendOpsLog('SAVE', `File visual "${item.fileName}" (${item.format}) berhasil diunduh.`);
-                return;
-            }
-
-            if (item.format === 'SVG') {
-                const rawSvg = decodeURIComponent(item.previewDataUrl.split(',')[1] || '');
-                const blob = new Blob([rawSvg], { type: 'image/svg+xml;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = item.fileName;
-                a.click();
-                URL.revokeObjectURL(url);
-                appendOpsLog('SAVE', `File vektor "${item.fileName}" (SVG) berhasil diunduh.`);
-                return;
-            }
-
-            const reportLines = [
-                '====================================================',
-                'SEIYA STUDIO — OFFICIAL PRODUCTION OUTPUT ARTIFACT',
-                '====================================================',
-                `DIVISI            : ${item.division}`,
-                `PROJECT / KONTEN  : ${item.title}`,
-                `AI AGENT PEMBUAT  : ${item.agent}`,
-                `JENIS KARYA       : ${item.workType}`,
-                `FORMAT            : ${item.format}`,
-                `NAMA FILE FINAL   : ${item.fileName}`,
-                `FILE SUMBER       : ${item.sourceFileName}`,
-                `TANGGAL PRODUKSI  : ${item.dateFull}`,
-                `QUALITY CONTROL   : ${item.qcStatus}`,
-                `PERSETUJUAN OWNER : ${item.ownerApproval}`,
-                `STATUS PUBLIKASI  : ${item.publishStatus}`,
-                `PLATFORM & NICHE  : ${item.platform} | ${item.niche}`,
-                `HASHTAG           : ${item.hashtags}`,
-                '----------------------------------------------------',
-                'DETAIL & HASIL PRODUKSI:',
-                item.textContent || item.description,
-                '===================================================='
-            ];
-
-            const downloadTxtName = item.fileName.replace(/\.[^.]+$/, '') + '_package.txt';
-            const blob = new Blob([reportLines.join('\n')], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = downloadTxtName;
-            a.click();
-            URL.revokeObjectURL(url);
-            appendOpsLog('SAVE', `Paket proyek "${item.title}" (${downloadTxtName}) berhasil diunduh.`);
-        }
-
-        function downloadSelectedProjectFile() {
-            const selectEl = document.getElementById('project-download-select');
-            if (!selectEl || selectEl.value === 'ALL') {
-                downloadAllProductionOutputs();
-                return;
-            }
-            downloadSingleProductionItem(selectEl.value);
-        }
-
-        function renderSavedProductionModal() {
-            const cBox = document.getElementById('saved-creative-outputs');
-            const vBox = document.getElementById('saved-video-outputs');
-            const cTotal = document.getElementById('modal-creative-total');
-            const vTotal = document.getElementById('modal-video-total');
-
-            populateProjectDownloadSelector();
-
-            if (cTotal) cTotal.textContent = `${studioOpsState.savedCreativeOutputs.length} Hasil`;
-            if (vTotal) vTotal.textContent = `${studioOpsState.savedVideoOutputs.length} Hasil`;
-
-            if (cBox) {
-                if (studioOpsState.savedCreativeOutputs.length === 0) {
-                    cBox.innerHTML = `<div class="text-[11px] text-slate-400 italic py-4 text-center">Belum ada hasil produksi Creative yang tersimpan.</div>`;
-                } else {
-                    cBox.innerHTML = studioOpsState.savedCreativeOutputs.map(item => `
-                        <div class="p-2.5 rounded-xl bg-slate-950/85 border border-sky-400/25 space-y-1.5">
-                            <div class="flex items-start gap-2">
-                                <img src="${item.previewDataUrl}" alt="${escapeHtml(item.title)}" class="w-16 h-11 object-cover rounded-lg border border-sky-400/30 shrink-0">
-                                <div class="min-w-0 flex-1">
-                                    <div class="font-bold text-white text-[11px] truncate">${escapeHtml(item.title)}</div>
-                                    <div class="text-[10px] text-sky-300 truncate">Agent: ${escapeHtml(item.agent)} • ${escapeHtml(item.format)}</div>
-                                    <div class="text-[9.5px] text-slate-400 font-mono truncate">${escapeHtml(item.fileName)}</div>
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between gap-1 text-[9.5px] pt-1 border-t border-slate-800/80">
-                                <span class="text-emerald-300 font-semibold truncate">${escapeHtml(item.qcStatus)}</span>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button type="button" onclick="previewProjectById('${item.id}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-200 font-semibold">Preview</button>
-                                    <button type="button" onclick="downloadSingleProductionItem('${item.id}')" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-bold">Unduh</button>
-                                </div>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-            }
-
-            if (vBox) {
-                if (studioOpsState.savedVideoOutputs.length === 0) {
-                    vBox.innerHTML = `<div class="text-[11px] text-slate-400 italic py-4 text-center">Belum ada hasil produksi Video Business yang tersimpan.</div>`;
-                } else {
-                    vBox.innerHTML = studioOpsState.savedVideoOutputs.map(item => `
-                        <div class="p-2.5 rounded-xl bg-slate-950/85 border border-indigo-400/25 space-y-1.5">
-                            <div class="flex items-start gap-2">
-                                <img src="${item.previewDataUrl}" alt="${escapeHtml(item.title)}" class="w-16 h-11 object-cover rounded-lg border border-indigo-400/30 shrink-0">
-                                <div class="min-w-0 flex-1">
-                                    <div class="font-bold text-white text-[11px] truncate">${escapeHtml(item.title)}</div>
-                                    <div class="text-[10px] text-indigo-300 truncate">Agent: ${escapeHtml(item.agent)} • ${escapeHtml(item.format)}</div>
-                                    <div class="text-[9.5px] text-slate-400 font-mono truncate">${escapeHtml(item.fileName)}</div>
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between gap-1 text-[9.5px] pt-1 border-t border-slate-800/80">
-                                <span class="text-amber-300 font-semibold truncate">${escapeHtml(item.ownerApproval)}</span>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button type="button" onclick="previewProjectById('${item.id}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-indigo-200 font-semibold">Preview</button>
-                                    <button type="button" onclick="downloadSingleProductionItem('${item.id}')" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Unduh</button>
-                                </div>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-            }
-        }
-
-        function downloadAllProductionOutputs() {
-            const lines = [
-                '====================================================',
-                'ARSIP HASIL PRODUKSI SEIYA STUDIO',
-                `Waktu Unduh: ${new Date().toLocaleString('id-ID')}`,
-                '====================================================',
-                '',
-                '[1] SEIYA AI CREATIVE STUDIO',
-                ...(studioOpsState.savedCreativeOutputs.length
-                    ? studioOpsState.savedCreativeOutputs.map((x, i) => `${i + 1}. [${x.time}] ${x.title} | Agent: ${x.agent} | Format: ${x.format} | File: ${x.fileName} | Status: ${x.qcStatus}`)
-                    : ['- Belum ada data tersimpan']),
-                '',
-                '[2] SEIYA AI VIDEO BUSINESS',
-                ...(studioOpsState.savedVideoOutputs.length
-                    ? studioOpsState.savedVideoOutputs.map((x, i) => `${i + 1}. [${x.time}] ${x.title} | Agent: ${x.agent} | Format: ${x.format} | File: ${x.fileName} | Approval: ${x.ownerApproval}`)
-                    : ['- Belum ada data tersimpan'])
-            ];
-            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `SEIYA_Hasil_Produksi_${Date.now()}.txt`;
-            a.click();
-            URL.revokeObjectURL(url);
-            appendOpsLog('SAVE', 'Laporan arsip hasil produksi Creative & Video Business berhasil diunduh.');
-        }
 
         function selectCommandManager(managerName) {
             ['ALL', 'Dragon', 'Vega', 'Atlas'].forEach(key => {
@@ -4979,25 +4909,7 @@
             if (input) input.value = '';
             clearCommandUploadedFiles();
 
-            // Simpan file upload Owner ke Production Output jika ada lampiran referensi
-            attachedFiles.forEach(file => {
-                const targetDiv = (selectedAgent && selectedAgent.data.division.includes('Video')) ? 'VIDEO' : 'CREATIVE';
-                recordProductionOutput(
-                    targetDiv,
-                    `Referensi Upload: ${file.name}`,
-                    selectedAgent ? selectedAgent.data.name : 'Pegasus (Owner Upload)',
-                    'UPLOADED REFERENCE',
-                    {
-                        workType: 'Aset / Brief Upload Owner',
-                        format: file.ext,
-                        fileName: file.name,
-                        sourceFileName: file.name,
-                        mediaUrl: file.url,
-                        mediaMime: file.type,
-                        textContent: file.textSnippet || `File referensi ${file.name} (${file.sizeKb}KB) diunggah melalui Chat Perintah Owner.`
-                    }
-                );
-            });
+
 
             if (selectedAgent) {
                 updateCommandTargetBadge(selectedAgent.data.name, `Mengirim ke ${selectedAgent.data.name}...`);
@@ -5043,7 +4955,7 @@
         }
 
         function selectSidebarMenu(menuKey) {
-            const keys = ['dashboard', 'team', 'project', 'library', 'settings'];
+            const keys = ['dashboard', 'team', 'project', 'library', 'storage', 'settings'];
             keys.forEach(k => {
                 const btn = document.getElementById(`nav-item-${k}`);
                 const view = document.getElementById(`sidebar-view-${k}`);
@@ -5058,6 +4970,115 @@
                     view.classList.toggle('hidden', k !== menuKey);
                 }
             });
+            if (menuKey === 'storage') renderStorageList();
+        }
+
+        function renderStorageList() {
+            const list = document.getElementById('storage-file-list');
+            const count = document.getElementById('storage-count');
+            const filter = document.getElementById('storage-filter');
+            if (!list) return;
+            const selected = filter ? filter.value : 'ALL';
+            const visible = storageFiles.filter(file => selected === 'ALL' || file.category === selected);
+            if (count) count.textContent = `${visible.length} file`;
+            if (!visible.length) {
+                list.innerHTML = '<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-[10px] text-slate-400 text-center">Belum ada file pada kategori ini. Hasil teks akan tersimpan di sini setelah diproduksi oleh agen.</div>';
+                return;
+            }
+            list.innerHTML = visible.map(file => `
+                <button onclick="openStorageFile('${file.id}')" class="w-full text-left p-2 rounded-xl bg-slate-950/75 hover:bg-slate-900 border border-slate-800 hover:border-cyan-400/40 transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-semibold text-white truncate">${escapeHtml(file.title)}</span>
+                        <span class="text-[8px] text-cyan-300 shrink-0">${file.category === 'CREATIVE' ? 'CREATIVE' : file.category === 'VIDEO' ? 'VIDEO' : file.category === 'UPLOAD' ? 'TXT' : 'CHAT'}</span>
+                    </div>
+                    <div class="text-[9px] text-slate-400 mt-0.5 truncate">${escapeHtml(file.source || 'File produksi')} • ${new Date(file.updatedAt || file.createdAt).toLocaleString('id-ID')}</div>
+                    <div class="text-[9px] text-slate-500 mt-1">${escapeHtml(file.content.slice(0, 150))}</div>
+                </button>
+            `).join('');
+        }
+
+        function openStorageFile(id) {
+            const file = storageFiles.find(item => item.id === id);
+            if (!file) return;
+            activeStorageFileId = id;
+            document.getElementById('storage-editor').classList.remove('hidden');
+            document.getElementById('storage-editor-title').textContent = 'Edit Isi File';
+            document.getElementById('storage-edit-name').value = file.title;
+            document.getElementById('storage-edit-content').value = file.content;
+            document.getElementById('storage-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeStorageEditor() {
+            activeStorageFileId = null;
+            const editor = document.getElementById('storage-editor');
+            if (editor) editor.classList.add('hidden');
+        }
+
+        function saveStorageEditor() {
+            const file = storageFiles.find(item => item.id === activeStorageFileId);
+            if (!file) return;
+            const title = document.getElementById('storage-edit-name').value.trim();
+            const content = document.getElementById('storage-edit-content').value;
+            if (!title || !content.trim()) {
+                alert('Nama dan isi file tidak boleh kosong.');
+                return;
+            }
+            file.title = title;
+            file.content = content;
+            file.updatedAt = new Date().toISOString();
+            if (persistStorageFiles()) {
+                renderStorageList();
+                document.getElementById('storage-editor-title').textContent = 'Perubahan Tersimpan';
+            }
+        }
+
+        function downloadTextFile(title, content) {
+            const safeName = String(title || 'hasil-produksi').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'hasil-produksi';
+            const blob = new Blob([String(content || '')], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${safeName}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadStorageEditor() {
+            downloadTextFile(
+                document.getElementById('storage-edit-name').value.trim() || 'hasil-produksi',
+                document.getElementById('storage-edit-content').value
+            );
+        }
+
+        function deleteStorageEditorFile() {
+            const file = storageFiles.find(item => item.id === activeStorageFileId);
+            if (!file || !confirm(`Hapus file "${file.title}" dari Penyimpanan?`)) return;
+            storageFiles = storageFiles.filter(item => item.id !== activeStorageFileId);
+            persistStorageFiles();
+            closeStorageEditor();
+            renderStorageList();
+        }
+
+        function createStorageNote() {
+            const item = addStorageFile('CHAT', 'Catatan Produksi Baru', 'Tulis isi catatan atau hasil produksi di sini.', 'Dibuat manual');
+            if (item) openStorageFile(item.id);
+        }
+
+        async function importStorageTextFiles(event) {
+            const files = Array.from(event.target.files || []);
+            for (const file of files) {
+                try {
+                    const content = await file.text();
+                    const item = addStorageFile('UPLOAD', file.name.replace(/\\.txt$/i, ''), content, `Impor: ${file.name}`);
+                    if (item) openStorageFile(item.id);
+                } catch (err) {
+                    alert(`Gagal membaca ${file.name}.`);
+                }
+            }
+            event.target.value = '';
+            renderStorageList();
         }
 
         function updateHeaderLiveClock() {
@@ -5103,38 +5124,6 @@
             appendOpsLog('CREATIVE', 'Dragon membagi brief kampanye visual ke 8 spesialis Creative Studio.');
             appendOpsLog('VIDEO', 'Vega memantau pipeline target harian 5 video utama bersama tim Video Business.');
 
-            // Inisialisasi contoh hasil produksi awal yang siap diperiksa & diunduh
-            recordProductionOutput(
-                'CREATIVE',
-                'Brand Identity & Poster Kampanye SEIYA Studio',
-                'Cygnus (AI Graphic Designer)',
-                'QUALITY APPROVED',
-                {
-                    workType: 'Poster Promosi & Identitas Visual',
-                    format: 'PNG',
-                    fileName: 'seiya_promo_brand_final.png',
-                    sourceFileName: 'seiya_promo_brand_master.svg',
-                    qcStatus: 'QUALITY APPROVED (Virgo)',
-                    textContent: 'Desain poster resmi SEIYA Studio Q4 dengan palet biru-emas heksagonal, siap cetak dan publikasi digital.'
-                }
-            );
-            recordProductionOutput(
-                'VIDEO',
-                '5 Tren AI Workflow Kreator Paling Efektif Tahun Ini',
-                'Vega & Video Production Team',
-                'WAITING FOR OWNER APPROVAL',
-                {
-                    workType: 'Video Edukasi & Promosi Bisnis',
-                    format: 'MP4',
-                    fileName: 'seiya_ai_workflow_001.mp4',
-                    sourceFileName: 'seiya_ai_workflow_001_script.json',
-                    platform: 'YouTube, TikTok, Instagram Reels, Facebook',
-                    niche: 'AI Productivity & Content Creation',
-                    qcStatus: 'QUALITY APPROVED (Virgo)',
-                    ownerApproval: 'WAITING FOR OWNER APPROVAL',
-                    textContent: 'Naskah 8 menit oleh Capricorn, Voice Over oleh Athena, Editing oleh Pisces, Thumbnail oleh Eagle, SEO oleh Ophiuchus.'
-                }
-            );
 
             interactiveAgents.forEach((agent, idx) => {
                 if (idx % 2 === 0 && !agent.data.isOwner) {
@@ -5246,13 +5235,6 @@
             const item = studioOpsState.pendingApprovals.splice(idx, 1)[0];
             studioOpsState.videosPublishedToday += 1;
             studioOpsState.projectedRevenueIdr += 115000;
-            recordProductionOutput('VIDEO', item.title, item.submittedBy || 'Vega & Lyra', 'APPROVED & PUBLISHED', {
-                workType: 'Video Bisnis Terpublikasi',
-                format: 'MP4',
-                ownerApproval: 'APPROVED BY OWNER (Pegasus)',
-                publishStatus: 'PUBLISHED (YouTube, TikTok, Reels, FB)',
-                performanceData: 'Tayang aktif • Estimasi kontribusi Rp115.000'
-            });
             appendOpsLog('OWNER', `Pegasus menyetujui "${item.title}". Lyra menerbitkan ke platform.`);
             renderOperationsTelemetry();
         }
@@ -5416,11 +5398,7 @@
                 if (studioOpsState.creativeProgress >= 100) {
                     studioOpsState.creativeProgress = 10;
                     studioOpsState.creativeProjectsDone += 1;
-                    recordProductionOutput('CREATIVE', studioOpsState.creativeActiveBrief, 'Dragon & Creative Team', 'QUALITY APPROVED', {
-                        workType: 'Paket Karya Digital Selesai',
-                        format: 'PNG',
-                        qcStatus: 'QUALITY APPROVED (Virgo)'
-                    });
+                    addStorageFile('CREATIVE', studioOpsState.creativeActiveBrief, `STATUS: Simulasi produksi selesai\nDIVISI: SEIYA AI Creative Studio\nPROYEK: ${studioOpsState.creativeActiveBrief}\nTAHAP: ${studioOpsState.creativeStage}\nCATATAN: Sistem mencatat milestone penyelesaian simulasi. File ini bukan file gambar/desain final.`, 'Milestone simulasi Creative Studio');
                     appendOpsLog('CREATIVE', `Proyek "${studioOpsState.creativeActiveBrief}" lulus QC Virgo & selesai.`);
                 }
             }
@@ -5438,12 +5416,7 @@
                             title,
                             submittedBy: 'Vega & Tim Video Business'
                         });
-                        recordProductionOutput('VIDEO', title, 'Vega & Tim Video Business', 'WAITING FOR OWNER APPROVAL', {
-                            workType: 'Video Produksi Harian',
-                            format: 'MP4',
-                            ownerApproval: 'WAITING FOR OWNER APPROVAL',
-                            publishStatus: 'PENDING APPROVAL'
-                        });
+                        addStorageFile('VIDEO', title, `STATUS: Menunggu persetujuan Owner\nDIVISI: SEIYA AI Video Business\nJUDUL VIDEO: ${title}\nPENGAJU: Vega & Tim Video Business\nCATATAN: Ini adalah catatan pipeline simulasi, bukan file video final. Naskah dan materi video final disimpan jika dihasilkan oleh agen melalui respons AI.`, 'Pengajuan produksi video');
                         appendOpsLog('VIDEO', `Vega mengajukan video "${title}" untuk persetujuan Owner (Pegasus).`);
                     }
                 }
@@ -5618,135 +5591,7 @@
             agentObj.ring.scale.set(1.25, 1.25, 1.25);
 
             const data = agentObj.data;
-            const isCreative = data.division.includes('Creative');
-            const isVideo = data.division.includes('Video');
 
-            const divBadge = document.getElementById('panel-division');
-            divBadge.textContent = data.division;
-            divBadge.className = data.isOwner
-                ? 'inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30'
-                : (isCreative
-                    ? 'inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/30'
-                    : (isVideo
-                        ? 'inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30'
-                        : 'inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'));
-
-            document.getElementById('panel-name').textContent = data.name;
-            document.getElementById('panel-title').textContent = `Jabatan: ${data.title}`;
-            document.getElementById('panel-location').textContent = `Lokasi: ${data.location}`;
-            document.getElementById('panel-desc').textContent = data.desc;
-
-            syncSelectedAgentPanel(agentObj);
-            updateApiStatusBadges();
-
-            const qpContainer = document.getElementById('quick-prompts');
-            qpContainer.innerHTML = '';
-            (data.quickPrompts || []).forEach((promptText) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 whitespace-nowrap transition shrink-0';
-                btn.textContent = promptText;
-                btn.onclick = () => sendMessageToAgent(agentObj, promptText);
-                qpContainer.appendChild(btn);
-            });
-
-            if (!chatHistories[data.name]) {
-                chatHistories[data.name] = [
-                    {
-                        sender: 'agent',
-                        text: `Halo! Saya **${data.name}** (${data.title}) di ${data.division}.\n\n**Tugas Utama:** ${data.role}\n\nSilakan berikan instruksi pekerjaan atau proyek yang ingin saya kerjakan secara nyata!`
-                    }
-                ];
-            }
-
-            renderChatHistory(data.name);
-            document.getElementById('agent-panel').classList.remove('hidden');
-            updateCommandTargetBadge(data.name, `Perintah terhubung ke ${data.name}`);
-        }
-
-        function closeAgentPanel() {
-            if (selectedAgent) {
-                const prevMeta = WORK_STATE_META[selectedAgent.workState] || WORK_STATE_META.STANDBY;
-                selectedAgent.ringMat.color.setHex(prevMeta.threeHex);
-                selectedAgent.ring.scale.set(1, 1, 1);
-                selectedAgent = null;
-            }
-            document.getElementById('agent-panel').classList.add('hidden');
-            updateCommandTargetBadge('Semua Divisi', 'Siap menerima instruksi Pegasus');
-        }
-
-        function renderChatHistory(agentName) {
-            const container = document.getElementById('chat-messages');
-            container.innerHTML = '';
-            const history = chatHistories[agentName] || [];
-
-            history.forEach((msg) => {
-                const bubble = document.createElement('div');
-                if (msg.sender === 'user') {
-                    bubble.className = 'ml-6 p-2.5 rounded-2xl rounded-br-sm bg-cyan-600/30 border border-cyan-500/40 text-slate-100 leading-relaxed whitespace-pre-line';
-                    bubble.textContent = msg.text;
-                } else {
-                    bubble.className = 'mr-4 p-2.5 rounded-2xl rounded-bl-sm bg-slate-800/90 border border-slate-700/80 text-slate-200 leading-relaxed whitespace-pre-line';
-                    bubble.innerHTML = formatBasicMarkdown(msg.text);
-                }
-                container.appendChild(bubble);
-            });
-            container.scrollTop = container.scrollHeight;
-        }
-
-        function formatBasicMarkdown(str) {
-            return str
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
-        }
-
-        async function sendMessageToAgent(agentObj, userText) {
-            const data = agentObj.data;
-            chatHistories[data.name].push({ sender: 'user', text: userText });
-
-            // Ubah status visual 3D agen menjadi WORKING & sedang mengeksekusi perintah
-            agentObj.currentTask = userText.slice(0, 48);
-            agentObj.taskProgress = 25;
-            updateAgentStatusVisual(agentObj, 'WORKING', userText.slice(0, 38));
-            syncSelectedAgentPanel(agentObj);
-            appendOpsLog('AGENT', `${data.name} menerima instruksi: "${userText.slice(0, 50)}"`);
-
-            const typingId = `typing-${Date.now()}`;
-            chatHistories[data.name].push({ sender: 'agent', text: 'Sedang memproses & menyiapkan hasil kerja nyata...', id: typingId });
-            renderChatHistory(data.name);
-
-            const reply = await fetchRealGeminiAgentReply(agentObj, userText);
-
-            const idx = chatHistories[data.name].findIndex(m => m.id === typingId);
-            if (idx !== -1) {
-                chatHistories[data.name][idx] = { sender: 'agent', text: reply };
-            } else {
-                chatHistories[data.name].push({ sender: 'agent', text: reply });
-            }
-
-            agentObj.taskProgress = 100;
-            agentObj.artifactOutput = `Hasil nyata selesai (${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}): ${userText.slice(0, 36)}`;
-            syncSelectedAgentPanel(agentObj);
-
-            const isCreative = data.division.includes('Creative');
-            const isVideo = data.division.includes('Video');
-            if (isCreative) {
-                recordProductionOutput('CREATIVE', userText.slice(0, 48), `${data.name} (${data.title})`, 'QUALITY APPROVED', {
-                    workType: data.role.split('.')[0],
-                    format: 'PNG',
-                    qcStatus: 'QUALITY APPROVED (Virgo)',
-                    textContent: reply
-                });
-            } else if (isVideo) {
-                recordProductionOutput('VIDEO', userText.slice(0, 48), `${data.name} (${data.title})`, 'WAITING FOR OWNER APPROVAL', {
-                    workType: data.role.split('.')[0],
-                    format: 'MP4',
-                    ownerApproval: 'WAITING FOR OWNER APPROVAL',
-                    textContent: reply
-                });
-            }
 
             if (selectedAgent && selectedAgent.data.name === data.name) {
                 renderChatHistory(data.name);
@@ -5769,6 +5614,8 @@
                     role: m.sender === 'user' ? 'user' : 'model',
                     parts: [{ text: m.text }]
                 }));
+            // Gemini mewajibkan percakapan diawali peran 'user' (sapaan awal agen berperan 'model')
+            while (recentHistory.length > 0 && recentHistory[0].role !== 'user') recentHistory.shift();
 
             try {
                 const response = await fetch('/api/gemini', {
@@ -5794,7 +5641,10 @@
 
                 isGeminiServerConnected = true;
                 updateApiStatusBadges();
-                return result.text || 'Tidak ada respons teks dari Gemini API.';
+                const generatedText = result.text || 'Tidak ada respons teks dari Gemini API.';
+                const outputCategory = d.division.includes('Creative') ? 'CREATIVE' : (d.division.includes('Video') ? 'VIDEO' : 'CHAT');
+                addStorageFile(outputCategory, `${d.name} - ${userPrompt.slice(0, 52)}`, generatedText, `${d.name} • ${d.title}`);
+                return generatedText;
             } catch (err) {
                 isGeminiServerConnected = false;
                 updateApiStatusBadges();
